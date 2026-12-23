@@ -5,7 +5,7 @@ import { dbRun } from "@/lib/db";
 import { createStripeCheckout, isStripeEnabled } from "@/lib/payments";
 import { getRequestOrigin } from "@/lib/site";
 import { findBookableSlot } from "@/lib/slots";
-import { findTeacherById } from "@/lib/enseignants";
+import { findApprovedTeacherById } from "@/lib/enseignants";
 
 export async function POST(request: NextRequest) {
   const user = await getCurrentUser();
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
   const slotId = typeof body.slotId === "string" ? body.slotId : "";
   const separator = slotId.lastIndexOf("_");
   const teacherId = separator === -1 ? "" : slotId.slice(0, separator);
-  const teacher = await findTeacherById(teacherId);
+  const teacher = await findApprovedTeacherById(teacherId);
 
   if (!teacher) {
     return NextResponse.json({ error: "Créneau invalide." }, { status: 400 });

@@ -64,6 +64,7 @@ const SCHEMA_STATEMENTS = [
     photo_mime TEXT,
     schedule_json TEXT NOT NULL,
     notifications_enabled INTEGER NOT NULL DEFAULT 0,
+    approved INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
     updated_at TEXT NOT NULL
   )`,
@@ -131,6 +132,16 @@ async function initSchema(): Promise<void> {
   const columns = await client.execute("PRAGMA table_info(users)");
   if (!columns.rows.some((row) => String(row.name) === "role")) {
     await client.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'parent'");
+  }
+
+  // Migration douce : un professeur doit être validé par l'administration avant d'être visible.
+  const teacherColumns = await client.execute("PRAGMA table_info(teacher_accounts)");
+  if (!teacherColumns.rows.some((row) => String(row.name) === "approved")) {
+    try {
+      await client.execute("ALTER TABLE teacher_accounts ADD COLUMN approved INTEGER NOT NULL DEFAULT 0");
+    } catch (error) {
+      if (!/duplicate column/i.test(String(error))) throw error;
+    }
   }
 }
 

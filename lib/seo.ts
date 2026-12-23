@@ -75,7 +75,7 @@ export function organizationJsonLd(origin: string) {
         alternateName: "Cours Toulousains Toulouse",
         url: `${origin}/`,
         logo: `${origin}/icon.svg`,
-        image: `${origin}/profs/camille.jpg`,
+        image: `${origin}/og`,
         description: SITE_DESCRIPTION,
         email: CONTACT_EMAIL,
         address: {

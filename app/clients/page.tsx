@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
-import Image from "next/image";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import SubjectTicker from "@/components/SubjectTicker";
 import TeacherCard from "@/components/TeacherCard";
-import { ArrowRight, CalendarIcon, Check, CreditCard, Sparkles } from "@/components/Icons";
+import { ArrowRight, CalendarIcon, Check, CreditCard, GraduationCap, Sparkles } from "@/components/Icons";
 import { PRICE_LABEL } from "@/lib/constants";
-import { listAllTeachers } from "@/lib/enseignants";
+import { listApprovedTeachers } from "@/lib/enseignants";
 import { SITE_NAME, socialMetadata, teacherListJsonLd } from "@/lib/seo";
 import { getRequestOrigin } from "@/lib/site";
 
@@ -29,8 +28,8 @@ export const metadata: Metadata = {
 const STEPS = [
   {
     number: "01",
-    title: "Choisissez un visage",
-    text: "Parcourez les portraits de nos professeurs toulousains. Leur matière, leurs niveaux et leurs quartiers sont indiqués pour vous aider à choisir.",
+    title: "Choisissez un profil",
+    text: "Parcourez les fiches de nos professeurs toulousains. Leur matière, leurs niveaux et leurs quartiers sont indiqués pour vous aider à choisir.",
     icon: <Sparkles size={22} />,
   },
   {
@@ -49,11 +48,11 @@ const STEPS = [
 
 export default async function ClientHomePage() {
   const origin = getRequestOrigin(await headers());
-  const teachers = await listAllTeachers();
+  const teachers = await listApprovedTeachers();
 
   return (
     <div className="home">
-      <JsonLd data={teacherListJsonLd(origin, teachers)} />
+      {teachers.length > 0 ? <JsonLd data={teacherListJsonLd(origin, teachers)} /> : null}
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-copy">
@@ -79,7 +78,7 @@ export default async function ClientHomePage() {
             </div>
             <ul className="hero-points">
               <li>
-                <Check size={16} /> Profs sélectionnés avec soin
+                <Check size={16} /> Profils vérifiés avant publication
               </li>
               <li>
                 <Check size={16} /> À domicile ou en visio
@@ -92,26 +91,15 @@ export default async function ClientHomePage() {
 
           <div className="hero-visual" aria-hidden="true">
             <div className="hero-blob" />
-            <div className="hero-photo hero-photo-a">
-              <Image
-                src="/profs/camille.jpg"
-                alt=""
-                fill
-                priority
-                sizes="(max-width: 560px) 190px, 260px"
-              />
-            </div>
-            <div className="hero-photo hero-photo-b">
-              <Image
-                src="/profs/thomas.jpg"
-                alt=""
-                fill
-                priority
-                sizes="(max-width: 560px) 170px, 230px"
-              />
-            </div>
-            <div className="hero-photo hero-photo-c">
-              <Image src="/profs/ines.jpg" alt="" fill priority sizes="(max-width: 560px) 175px, 240px" />
+            <div className="hero-coming-card">
+              <span className="hero-coming-icon">
+                <GraduationCap size={30} />
+              </span>
+              <strong>{teachers.length > 0 ? "Des profs vérifiés" : "Les premiers profs arrivent"}</strong>
+              <p>Chaque fiche est contrôlée par notre équipe avant d&apos;être proposée aux parents.</p>
+              <span className="hero-coming-pill">
+                <Check size={15} /> Validation avant publication
+              </span>
             </div>
             <div className="hero-sticker">
               <Sparkles size={16} />
@@ -123,8 +111,8 @@ export default async function ClientHomePage() {
                 <CalendarIcon size={20} />
               </span>
               <span>
-                <strong>Créneau confirmé</strong>
-                <small>Maths · jeudi, 17h00</small>
+                <strong>Réservation simple</strong>
+                <small>Un créneau, un prof, 1 h</small>
               </span>
             </div>
           </div>
@@ -145,16 +133,34 @@ export default async function ClientHomePage() {
               </h2>
             </div>
             <p className="section-lead">
-              Cliquez sur un portrait pour découvrir l&apos;emploi du temps du professeur et réserver le créneau qui
-              vous arrange.
+              {teachers.length > 0
+                ? "Cliquez sur un profil pour découvrir l'emploi du temps du professeur et réserver le créneau qui vous arrange."
+                : "Les professeurs validés par notre équipe apparaîtront ici. Vous enseignez ? Créez votre fiche pour être le premier."}
             </p>
           </div>
 
-          <div className="teacher-grid">
-            {teachers.map((teacher) => (
-              <TeacherCard key={teacher.id} teacher={teacher} />
-            ))}
-          </div>
+          {teachers.length > 0 ? (
+            <div className="teacher-grid">
+              {teachers.map((teacher) => (
+                <TeacherCard key={teacher.id} teacher={teacher} />
+              ))}
+            </div>
+          ) : (
+            <div className="teachers-empty">
+              <span className="teachers-empty-icon">
+                <GraduationCap size={30} />
+              </span>
+              <h3>Pas encore de professeur disponible.</h3>
+              <p>
+                Les fiches professeurs sont vérifiées par notre équipe avant d&apos;être publiées. Revenez bientôt pour
+                choisir votre professeur, ou inscrivez-vous dès maintenant.
+              </p>
+              <Link href="/prof" className="btn btn-primary">
+                Devenir professeur
+                <ArrowRight size={17} />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -168,7 +174,7 @@ export default async function ClientHomePage() {
               </h2>
             </div>
             <p className="how-lead">
-              Pas de devis, pas d&apos;appel à passer, pas d&apos;abonnement. Vous voyez les visages, les créneaux et le
+              Pas de devis, pas d&apos;appel à passer, pas d&apos;abonnement. Vous voyez les profils, les créneaux et le
               prix. Vous choisissez.
             </p>
           </div>
@@ -238,17 +244,36 @@ export default async function ClientHomePage() {
         <div className="container">
           <div className="final-card">
             <div className="final-copy">
-              <p className="eyebrow">Prêt à commencer ?</p>
+              <p className="eyebrow">{teachers.length > 0 ? "Prêt à commencer ?" : "Vous êtes professeur ?"}</p>
               <h2>
-                Le prochain bon prof est peut-être <em>à trois rues.</em>
+                {teachers.length > 0 ? (
+                  <>
+                    Le prochain bon prof est peut-être <em>à trois rues.</em>
+                  </>
+                ) : (
+                  <>
+                    Votre fiche peut être <em>la première.</em>
+                  </>
+                )}
               </h2>
-              <p>Choisissez le visage qui vous inspire et réservez son prochain créneau libre.</p>
+              <p>
+                {teachers.length > 0
+                  ? "Choisissez le profil qui vous inspire et réservez son prochain créneau libre."
+                  : "Créez votre fiche professeur : elle sera vérifiée par notre équipe avant d'être proposée aux parents."}
+              </p>
             </div>
             <div className="final-actions">
-              <Link href="#professeurs" className="btn btn-primary btn-lg">
-                Voir les professeurs
-                <ArrowRight size={19} />
-              </Link>
+              {teachers.length > 0 ? (
+                <Link href="#professeurs" className="btn btn-primary btn-lg">
+                  Voir les professeurs
+                  <ArrowRight size={19} />
+                </Link>
+              ) : (
+                <Link href="/prof" className="btn btn-primary btn-lg">
+                  Créer ma fiche prof
+                  <ArrowRight size={19} />
+                </Link>
+              )}
               <Link href="/inscription" className="btn btn-ghost btn-lg">
                 Créer mon compte
               </Link>

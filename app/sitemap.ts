@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { listAllTeachers } from "@/lib/enseignants";
+import { listApprovedTeachers } from "@/lib/enseignants";
 import { getSiteOrigin } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${origin}/prof`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
   ];
 
-  const teachers: MetadataRoute.Sitemap = (await listAllTeachers()).map((teacher) => ({
+  const teachers: MetadataRoute.Sitemap = (await listApprovedTeachers()).map((teacher) => ({
     url: `${origin}/professeurs/${teacher.slug}`,
     lastModified: now,
     changeFrequency: "daily",

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -89,17 +88,17 @@ export default async function RoleChoicePage() {
               <div className="role-visual role-visual-client" aria-hidden="true">
                 <div className="role-faces">
                   <span>
-                    <Image src="/profs/camille.jpg" alt="" fill sizes="92px" />
+                    <Check size={24} />
                   </span>
                   <span>
-                    <Image src="/profs/thomas.jpg" alt="" fill sizes="92px" />
+                    <GraduationCap size={24} />
                   </span>
                   <span>
-                    <Image src="/profs/sofia.jpg" alt="" fill sizes="92px" />
+                    <CalendarIcon size={24} />
                   </span>
                 </div>
                 <span className="role-visual-note">
-                  <CalendarIcon size={16} /> Prochain créneau : jeudi, 17h00
+                  <Check size={16} /> Profils vérifiés avant publication
                 </span>
               </div>
               <span className="role-cta">

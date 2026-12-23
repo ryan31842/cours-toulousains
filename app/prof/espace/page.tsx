@@ -9,6 +9,7 @@ import {
   Bell,
   CalendarIcon,
   Check,
+  ClockIcon,
   FileText,
   Mail,
 } from "@/components/Icons";
@@ -52,6 +53,7 @@ export default async function ProfSpacePage({
   const account = await getTeacherAccountByUserId(user.id);
   if (!account) redirect("/prof");
 
+  const approved = Boolean(account.approved);
   const teacher = rowToTeacher(account);
   const notifications = await getNotificationsForTeacher(account.id);
   const unread = notifications.filter((notification) => !notification.read_at).length;
@@ -70,14 +72,17 @@ export default async function ProfSpacePage({
                 Bonjour {account.first_name}, <em>vos élèves arrivent.</em>
               </h1>
               <p className="prof-space-lead">
-                Votre fiche est en ligne. Suivez ici chaque nouvelle réservation et gardez un œil sur vos
-                notifications.
+                {approved
+                  ? "Votre fiche est en ligne. Suivez ici chaque nouvelle réservation et gardez un œil sur vos notifications."
+                  : "Votre fiche est enregistrée. Elle attend la validation de l'administration avant d'être visible par les parents."}
               </p>
               <div className="prof-hero-actions">
-                <Link href={`/professeurs/${account.slug}`} className="btn btn-light">
-                  Voir ma fiche publique
-                  <ArrowUpRight size={17} />
-                </Link>
+                {approved ? (
+                  <Link href={`/professeurs/${account.slug}`} className="btn btn-light">
+                    Voir ma fiche publique
+                    <ArrowUpRight size={17} />
+                  </Link>
+                ) : null}
                 <a href="#notifications" className="btn btn-outline-light">
                   <Bell size={17} />
                   {unread > 0 ? `${unread} notification${unread > 1 ? "s" : ""} non lue${unread > 1 ? "s" : ""}` : "Mes notifications"}
@@ -111,10 +116,21 @@ export default async function ProfSpacePage({
           <div className="alert-success" role="status">
             <Check size={19} />
             <span>
-              Bienvenue {account.first_name} ! Votre fiche prof est en ligne et vos notifications sont activées. Elle
-              apparaît maintenant dans la liste des professeurs côté client.
+              {approved
+                ? `Bienvenue ${account.first_name} ! Votre fiche prof est en ligne et vos notifications sont activées. Elle apparaît maintenant dans la liste des professeurs côté client.`
+                : `Bienvenue ${account.first_name} ! Votre fiche prof est enregistrée et vos notifications sont activées. Elle sera visible par les parents dès que l'administration l'aura validée.`}
             </span>
           </div>
+        ) : null}
+
+        {!approved ? (
+          <p className="notice notice-info" role="status">
+            <ClockIcon size={18} />
+            <span>
+              Votre fiche est en attente de validation par l&apos;administration. Elle n&apos;apparaît pas encore dans
+              la liste des professeurs proposée aux parents.
+            </span>
+          </p>
         ) : null}
 
         <div className="prof-layout">
@@ -139,10 +155,12 @@ export default async function ProfSpacePage({
                   Dès qu&apos;un parent réserve et paie un cours avec vous, la notification apparaît ici et un badge
                   s&apos;affiche dans votre en-tête.
                 </p>
-                <Link href={`/professeurs/${account.slug}`} className="prof-text-link">
-                  Voir ce que voient les parents
-                  <ArrowRight size={16} />
-                </Link>
+                {approved ? (
+                  <Link href={`/professeurs/${account.slug}`} className="prof-text-link">
+                    Voir ce que voient les parents
+                    <ArrowRight size={16} />
+                  </Link>
+                ) : null}
               </div>
             ) : (
               <>
@@ -194,10 +212,16 @@ export default async function ProfSpacePage({
                 ))}
                 <span>{account.diplomas}</span>
               </div>
-              <Link href={`/professeurs/${account.slug}`} className="prof-text-link">
-                Voir ma fiche comme un parent
-                <ArrowRight size={16} />
-              </Link>
+              {approved ? (
+                <Link href={`/professeurs/${account.slug}`} className="prof-text-link">
+                  Voir ma fiche comme un parent
+                  <ArrowRight size={16} />
+                </Link>
+              ) : (
+                <p className="prof-muted">
+                  Votre fiche sera visible par les parents après validation par l&apos;administration.
+                </p>
+              )}
             </section>
 
             <section className="prof-card">

@@ -1,8 +1,12 @@
 import Link from "next/link";
+import AdminLoginForm from "./AdminLoginForm";
+import { isAdminAuthenticated } from "@/lib/admin";
 import { CONTACT_EMAIL } from "@/lib/constants";
-import { Mail } from "./Icons";
+import { LockIcon, Mail } from "./Icons";
 
-export default function SiteFooter() {
+export default async function SiteFooter() {
+  const adminConnected = await isAdminAuthenticated();
+
   return (
     <footer className="site-footer">
       <div className="container">
@@ -74,6 +78,33 @@ export default function SiteFooter() {
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Cours Toulousains · Cours particuliers à Toulouse</span>
           <span>Fait avec soin pour les familles toulousaines.</span>
+        </div>
+
+        <div className="footer-admin" id="admin">
+          {adminConnected ? (
+            <div className="footer-admin-connected">
+              <span>
+                <strong>Administration</strong> · session ouverte
+              </span>
+              <div className="footer-admin-connected-actions">
+                <Link href="/admin" className="footer-admin-link">
+                  Tableau de bord
+                </Link>
+                <form action="/api/admin/deconnexion" method="post">
+                  <button type="submit" className="footer-admin-logout">
+                    Se déconnecter
+                  </button>
+                </form>
+              </div>
+            </div>
+          ) : (
+            <div className="footer-admin-box">
+              <p className="footer-admin-title">
+                <LockIcon size={13} /> Administration
+              </p>
+              <AdminLoginForm compact idPrefix="footer" />
+            </div>
+          )}
         </div>
       </div>
     </footer>

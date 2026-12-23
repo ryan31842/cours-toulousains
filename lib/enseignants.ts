@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { hashPassword, normalizeEmail, type SessionUser } from "./auth";
 import { blobToBuffer, bufferToBlob, dbAll, dbGet, dbRun, dbTransaction, isConstraintError } from "./db";
 import { LEVEL_OPTIONS, MODE_OPTIONS, TIME_OPTIONS, WEEK_DAY_OPTIONS } from "./teacherOptions";
-import { TEACHERS, type Accent, type DayAvailability, type Teacher } from "./teachers";
+import type { Accent, DayAvailability, Teacher } from "./teachers";
 import { formatLongSlot } from "./time";
 
 export type TeacherAccountRow = {
@@ -23,6 +23,7 @@ export type TeacherAccountRow = {
   cv_name: string | null;
   schedule_json: string;
   notifications_enabled: number;
+  approved: number;
   created_at: string;
   updated_at: string;
   has_cv: number;
@@ -41,7 +42,7 @@ export type NotificationRow = {
 
 const ACCOUNT_COLUMNS = `id, user_id, email, slug, first_name, last_name, subject, levels_json, modes_json,
   neighborhood, districts_json, diplomas, experience_years, cv_summary, cv_name, schedule_json,
-  notifications_enabled, created_at, updated_at,
+  notifications_enabled, approved, created_at, updated_at,
   CASE WHEN cv_data IS NULL THEN 0 ELSE 1 END AS has_cv,
   CASE WHEN photo_data IS NULL THEN 0 ELSE 1 END AS has_photo`;
 
@@ -119,28 +120,99 @@ export function rowToTeacher(row: TeacherAccountRow): Teacher {
   };
 }
 
-/** Tous les professeurs visibles par les clients : les 6 profs d'exemple puis les profs inscrits. */
-export async function listAllTeachers(): Promise<Teacher[]> {
-  const rows = await dbAll<TeacherAccountRow>(`SELECT ${ACCOUNT_COLUMNS} FROM teacher_accounts ORDER BY id ASC`);
-  return [...TEACHERS, ...rows.map(rowToTeacher)];
-}
-
-export async function findTeacherBySlug(slug: string): Promise<Teacher | undefined> {
-  const demo = TEACHERS.find((teacher) => teacher.slug === slug);
-  if (demo) return demo;
-  const row = await dbGet<TeacherAccountRow>(`SELECT ${ACCOUNT_COLUMNS} FROM teacher_accounts WHERE slug = ?`, [slug]);
-  return row ? rowToTeacher(row) : undefined;
-}
-
-export async function findTeacherById(id: string): Promise<Teacher | undefined> {
-  const demo = TEACHERS.find((teacher) => teacher.id === id);
-  if (demo) return demo;
+function teacherIdNumber(id: string): number | null {
   const match = /^prof-(\d+)$/.exec(id);
-  if (!match) return undefined;
-  const row = await dbGet<TeacherAccountRow>(`SELECT ${ACCOUNT_COLUMNS} FROM teacher_accounts WHERE id = ?`, [
-    Number(match[1]),
-  ]);
+  if (!match) return null;
+  const value = Number(match[1]);
+  return Number.isInteger(value) && value > 0 ? value : null;
+}
+
+/** Professeurs validés par l'administration, visibles par les parents. */
+export async function listApprovedTeachers(): Promise<Teacher[]> {
+  const rows = await dbAll<TeacherAccountRow>(
+    `SELECT ${ACCOUNT_COLUMNS} FROM teacher_accounts WHERE approved = 1 ORDER BY id ASC`,
+  );
+  return rows.map(rowToTeacher);
+}
+
+/** Fiche publique d'un professeur : uniquement s'il est validé. */
+export async function findTeacherBySlug(slug: string): Promise<Teacher | undefined> {
+  const row = await dbGet<TeacherAccountRow>(
+    `SELECT ${ACCOUNT_COLUMNS} FROM teacher_accounts WHERE slug = ? AND approved = 1`,
+    [slug],
+  );
   return row ? rowToTeacher(row) : undefined;
+}
+
+/** Professeur réservable : uniquement s'il est validé par l'administration. */
+export async function findApprovedTeacherById(id: string): Promise<Teacher | undefined> {
+  const accountId = teacherIdNumber(id);
+  if (accountId === null) return undefined;
+  const row = await dbGet<TeacherAccountRow>(
+    `SELECT ${ACCOUNT_COLUMNS} FROM teacher_accounts WHERE id = ? AND approved = 1`,
+    [accountId],
+  );
+  return row ? rowToTeacher(row) : undefined;
+}
+
+/** Professeur pour l'historique des réservations (même si la validation a été retirée). */
+export async function findTeacherById(id: string): Promise<Teacher | undefined> {
+  const accountId = teacherIdNumber(id);
+  if (accountId === null) return undefined;
+  const row = await dbGet<TeacherAccountRow>(`SELECT ${ACCOUNT_COLUMNS} FROM teacher_accounts WHERE id = ?`, [accountId]);
+  return row ? rowToTeacher(row) : undefined;
+}
+
+/** Tous les comptes professeurs, pour le tableau de bord administrateur (en attente puis validés). */
+export async function listTeacherAccountsForAdmin(): Promise<TeacherAccountRow[]> {
+  return dbAll<TeacherAccountRow>(
+    `SELECT ${ACCOUNT_COLUMNS} FROM teacher_accounts ORDER BY approved ASC, created_at DESC, id DESC`,
+  );
+}
+
+/** Valide ou retire la validation d'un professeur. */
+export async function setTeacherApproved(accountId: number, approved: boolean): Promise<boolean> {
+  const existing = await dbGet<{ id: number }>("SELECT id FROM teacher_accounts WHERE id = ?", [accountId]);
+  if (!existing) return false;
+  await dbRun("UPDATE teacher_accounts SET approved = ?, updated_at = ? WHERE id = ?", [
+    approved ? 1 : 0,
+    new Date().toISOString(),
+    accountId,
+  ]);
+  return true;
+}
+
+/** Supprime définitivement une fiche professeur, son compte et ses notifications. */
+export async function deleteTeacherAccount(accountId: number): Promise<boolean> {
+  const account = await dbGet<{ id: number; user_id: number }>(
+    "SELECT id, user_id FROM teacher_accounts WHERE id = ?",
+    [accountId],
+  );
+  if (!account) return false;
+  await dbTransaction(async (tx) => {
+    await tx.execute({ sql: "DELETE FROM notifications WHERE teacher_id = ?", args: [account.id] });
+    await tx.execute({ sql: "DELETE FROM teacher_accounts WHERE id = ?", args: [account.id] });
+    await tx.execute({ sql: "DELETE FROM sessions WHERE user_id = ?", args: [account.user_id] });
+    await tx.execute({ sql: "DELETE FROM users WHERE id = ?", args: [account.user_id] });
+  });
+  return true;
+}
+
+/** CV PDF d'un professeur, consultable par l'administration. */
+export async function getTeacherCvByAccountId(
+  accountId: number,
+): Promise<{ data: Buffer; slug: string; name: string | null } | null> {
+  const row = await dbGet<{ cv_data: unknown; slug: string; cv_name: string | null }>(
+    "SELECT cv_data, slug, cv_name FROM teacher_accounts WHERE id = ? AND cv_data IS NOT NULL",
+    [accountId],
+  );
+  return row ? { data: blobToBuffer(row.cv_data), slug: row.slug, name: row.cv_name } : null;
+}
+
+/** Vrai si un compte professeur est validé (utilisé pour l'accès à la photo). */
+export async function isTeacherApproved(accountId: number): Promise<boolean> {
+  const row = await dbGet<{ approved: number }>("SELECT approved FROM teacher_accounts WHERE id = ?", [accountId]);
+  return Boolean(row?.approved);
 }
 
 export async function getTeacherAccountByUserId(userId: number): Promise<TeacherAccountRow | undefined> {

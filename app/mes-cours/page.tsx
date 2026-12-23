@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowRight, CalendarIcon, Check } from "@/components/Icons";
@@ -9,7 +8,6 @@ import { expireStaleBookings, getBookingsForUser, type BookingRow } from "@/lib/
 import { CONTACT_EMAIL, formatEuros } from "@/lib/constants";
 import { findTeacherById } from "@/lib/enseignants";
 import { isStripeEnabled } from "@/lib/payments";
-import { TEACHERS } from "@/lib/teachers";
 import { formatDayLabelParis, formatTimeParis, getDateBlock } from "@/lib/time";
 
 export const metadata: Metadata = {
@@ -128,14 +126,7 @@ export default async function MesCoursPage({
               <CalendarIcon size={30} />
             </span>
             <h2>Pas encore de cours réservé.</h2>
-            <p>Parcourez les portraits de nos professeurs et choisissez le créneau qui vous convient.</p>
-            <div className="empty-faces" aria-hidden="true">
-              {TEACHERS.slice(0, 4).map((teacher) => (
-                <span className="empty-face" key={teacher.id}>
-                  <Image src={teacher.photo} alt="" fill sizes="52px" />
-                </span>
-              ))}
-            </div>
+            <p>Parcourez les profils de nos professeurs validés et choisissez le créneau qui vous convient.</p>
             <Link href="/clients#professeurs" className="btn btn-primary btn-lg">
               Choisir un professeur
               <ArrowRight size={19} />

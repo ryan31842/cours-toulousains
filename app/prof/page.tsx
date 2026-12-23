@@ -37,7 +37,8 @@ export default async function ProfOnboardingPage() {
             </h1>
             <p>
               Renseignez votre CV, votre photo, vos disponibilités et vos professions. Chaque heure enseignée est
-              rémunérée {TEACHER_PAY_LABEL}. À la fin, activez vos notifications pour être prévenu dès qu&apos;un client
+              rémunérée {TEACHER_PAY_LABEL}. Votre fiche est vérifiée par l&apos;administration avant d&apos;être
+              visible par les parents. À la fin, activez vos notifications pour être prévenu dès qu&apos;un client
               réserve un cours avec vous.
             </p>
             <ul className="onboarding-points">
@@ -49,6 +50,9 @@ export default async function ProfOnboardingPage() {
               </li>
               <li>
                 <Check size={15} /> Emploi du temps hebdomadaire
+              </li>
+              <li>
+                <Check size={15} /> Validation par l&apos;administration avant publication
               </li>
               <li>
                 <Check size={15} /> {TEACHER_PAY_LABEL} par heure enseignée

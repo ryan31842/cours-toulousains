@@ -31,11 +31,11 @@ const STEP_META = [
 
 const STEP_TITLES = ["Votre CV", "Votre emploi du temps", "Vos professions", "Votre adresse email", "Activez vos notifications"];
 const STEP_DESCRIPTIONS = [
-  "Déposez votre CV PDF si vous en avez un, ajoutez votre photo (obligatoire), puis présentez votre parcours. Les parents verront cette présentation sur votre fiche.",
+  "Déposez votre CV PDF si vous en avez un, ajoutez votre photo (obligatoire), puis présentez votre parcours. Les parents verront cette présentation sur votre fiche une fois validée.",
   "Choisissez vos jours et vos heures habituelles. Les parents pourront réserver ces créneaux sur les 14 prochains jours.",
   "Indiquez ce que vous enseignez, les niveaux que vous accompagnez et où vous donnez cours.",
   "Votre email sert d'identifiant de connexion et reste privé. Choisissez aussi votre mot de passe.",
-  "Vérifiez votre fiche, puis activez les notifications pour être prévenu dès qu'un client réserve un cours.",
+  "Vérifiez votre fiche, activez vos notifications, puis envoyez-la. L'administration la valide avant sa publication auprès des parents.",
 ];
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -794,7 +794,7 @@ export default function TeacherOnboarding() {
           ) : (
             <button type="submit" className="btn btn-primary btn-lg" disabled={!notificationsEnabled || submitting}>
               <Bell size={18} />
-              {submitting ? "Publication de votre fiche…" : "Activer mes notifications et terminer"}
+              {submitting ? "Envoi de votre fiche…" : "Activer mes notifications et envoyer ma fiche"}
             </button>
           )}
         </div>
