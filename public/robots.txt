@@ -1,0 +1,11 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+Disallow: /mes-cours
+Disallow: /paiement/
+Disallow: /reservation/
+Disallow: /prof/espace
+Disallow: /admin
+Disallow: /api/admin/
+
+Sitemap: https://courstoulousains.vercel.app/sitemap.xml
