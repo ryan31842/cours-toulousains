@@ -1,0 +1,1049 @@
+/* ============ Couche de style « éditorial pop » ============ */
+
+body {
+  background-color: var(--cream);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+}
+
+::selection {
+  background: var(--plum-deep);
+  color: var(--sun);
+}
+
+h1,
+h2 {
+  letter-spacing: -0.035em;
+}
+
+/* ============ En-tête flottant ============ */
+.site-header {
+  top: 12px;
+  z-index: 80;
+  width: min(1240px, calc(100% - 32px));
+  margin: 12px auto 0;
+  background: #fffdf8;
+  border: 1px solid rgba(36, 28, 43, 0.1);
+  border-radius: 999px;
+  box-shadow: 0 22px 45px -34px rgba(39, 23, 52, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.header-inner {
+  height: 66px;
+  max-width: none;
+  padding: 0 12px 0 20px;
+}
+
+.brand {
+  font-size: 1.36rem;
+}
+
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px 13px 13px 4px;
+  background: linear-gradient(140deg, #f18a5c 0%, #d9572f 100%);
+  box-shadow: 0 5px 0 -1px rgba(165, 61, 29, 0.45);
+  transform: rotate(-3deg);
+}
+
+.header-nav {
+  gap: 4px;
+}
+
+.header-nav a {
+  padding: 9px 14px;
+  border-radius: 999px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.header-nav a:hover {
+  background: rgba(90, 58, 120, 0.08);
+  color: var(--plum-deep);
+}
+
+/* ============ Boutons ============ */
+.btn {
+  font-weight: 800;
+  letter-spacing: -0.005em;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #f18a5c 0%, #de5a2f 100%);
+  box-shadow: 0 4px 0 #a83f1e, 0 18px 30px -16px rgba(201, 82, 45, 0.85);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #ef7f4f 0%, #d24f24 100%);
+  box-shadow: 0 6px 0 #a83f1e, 0 22px 32px -16px rgba(201, 82, 45, 0.9);
+  transform: translateY(-2px);
+}
+
+.btn-primary:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 #a83f1e;
+}
+
+.btn-dark {
+  background: var(--ink);
+  box-shadow: 0 4px 0 rgba(39, 23, 52, 0.3);
+}
+
+.btn-dark:hover {
+  background: var(--plum-deep);
+  box-shadow: 0 6px 0 rgba(39, 23, 52, 0.3);
+}
+
+.btn-ghost {
+  background: rgba(255, 253, 248, 0.62);
+  border-color: rgba(36, 28, 43, 0.18);
+}
+
+.btn-ghost:hover {
+  background: #fff;
+}
+
+.btn-light {
+  background: var(--sun);
+  color: var(--plum-deep);
+  box-shadow: 0 4px 0 #b98f2c;
+}
+
+.btn-light:hover {
+  background: #f8d27c;
+  box-shadow: 0 6px 0 #b98f2c;
+}
+
+.btn-outline-light {
+  box-shadow: none;
+}
+
+.btn:disabled:hover {
+  transform: none;
+}
+
+/* ============ Bandeau défilant de matières ============ */
+.hero-ticker {
+  position: relative;
+  z-index: 6;
+  margin: -34px 0 0;
+  padding: 10px 0;
+  overflow: hidden;
+}
+
+.role-ticker {
+  margin-top: 44px;
+  padding: 12px 0;
+  overflow: hidden;
+}
+
+.subject-ticker {
+  width: 104%;
+  margin-left: -2%;
+  overflow: hidden;
+  background: var(--plum-night);
+  color: var(--paper);
+  border-top: 1px solid rgba(243, 201, 105, 0.4);
+  border-bottom: 1px solid rgba(243, 201, 105, 0.4);
+  box-shadow: 0 16px 34px -24px rgba(39, 23, 52, 0.7);
+  transform: rotate(-1.2deg);
+}
+
+.role-ticker .subject-ticker {
+  transform: rotate(1deg);
+}
+
+.subject-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-scroll 34s linear infinite;
+}
+
+.subject-ticker-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.subject-ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  padding: 13px 0 13px 24px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.06rem;
+  font-weight: 520;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.subject-ticker-star {
+  color: var(--sun);
+  font-style: normal;
+  font-size: 0.78rem;
+}
+
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ============ Accueil client : héros ============ */
+.hero {
+  padding: 50px 0 88px;
+  background-color: #fbf6ec;
+  background-image: radial-gradient(760px 480px at 88% 8%, rgba(243, 201, 105, 0.44), transparent 62%),
+    radial-gradient(640px 440px at 2% 96%, rgba(90, 58, 120, 0.09), transparent 58%);
+}
+
+.hero::before {
+  width: 540px;
+  height: 540px;
+  right: -140px;
+  top: -230px;
+  background: radial-gradient(circle at 50% 50%, rgba(229, 106, 65, 0.16), transparent 64%);
+}
+
+.hero h1 {
+  font-size: clamp(3.3rem, 6vw, 5.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  margin-bottom: 22px;
+}
+
+.hero h1 em {
+  padding: 0 0.06em;
+  border-radius: 6px;
+  background: linear-gradient(180deg, transparent 60%, rgba(243, 201, 105, 0.88) 60%, rgba(243, 201, 105, 0.88) 93%, transparent 93%);
+}
+
+.hero-lead {
+  font-size: 1.12rem;
+}
+
+.hero-blob {
+  inset: 4% 0 0 2%;
+  background: linear-gradient(140deg, #e4cdf2 0%, #f7d8c6 52%, #f8dc8e 100%);
+  border-radius: 46% 54% 44% 56% / 48% 44% 56% 52%;
+  transform: rotate(-7deg);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.hero-blob::after {
+  content: "";
+  position: absolute;
+  inset: 20px;
+  border: 2px dashed rgba(90, 58, 120, 0.16);
+  border-radius: inherit;
+}
+
+.hero-photo {
+  border: 7px solid var(--paper);
+  box-shadow: 0 26px 50px -22px rgba(39, 23, 52, 0.5);
+}
+
+.hero-sticker {
+  width: 104px;
+  height: 104px;
+  top: -6px;
+  left: -4px;
+  border: 2px solid var(--paper);
+  transform: rotate(-10deg);
+  box-shadow: 0 5px 0 rgba(185, 143, 44, 0.55), 0 16px 30px -16px rgba(39, 23, 52, 0.5);
+}
+
+.hero-sticker strong {
+  font-size: 1.7rem;
+}
+
+.hero-badge {
+  left: -10px;
+  bottom: 10px;
+  border: 1px solid rgba(36, 28, 43, 0.08);
+  border-radius: 20px;
+  transform: rotate(-2deg);
+  box-shadow: 0 5px 0 rgba(39, 23, 52, 0.08), 0 20px 36px -22px rgba(39, 23, 52, 0.5);
+}
+
+/* ============ Accueil client : professeurs ============ */
+.teachers-section {
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(36, 28, 43, 0.055) 1px, transparent 1.3px);
+  background-size: 22px 22px;
+  padding-top: 92px;
+}
+
+.teacher-grid {
+  gap: 28px;
+}
+
+.teacher-card {
+  padding: 10px 10px 0;
+  border-radius: 30px;
+  border: 1px solid rgba(36, 28, 43, 0.12);
+  background: var(--cream);
+  box-shadow: 0 6px 0 rgba(36, 28, 43, 0.05), 0 24px 40px -32px rgba(36, 28, 43, 0.45);
+}
+
+.teacher-card:hover {
+  transform: translateY(-8px) rotate(-0.6deg);
+  border-color: rgba(229, 106, 65, 0.45);
+  box-shadow: 0 8px 0 rgba(229, 106, 65, 0.22), 0 34px 50px -30px rgba(36, 28, 43, 0.5);
+}
+
+.teacher-photo {
+  aspect-ratio: 1 / 1.08;
+  border-radius: 22px;
+}
+
+.teacher-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(39, 23, 52, 0) 52%, rgba(39, 23, 52, 0.42) 100%);
+  pointer-events: none;
+}
+
+.teacher-subject-pill {
+  top: 14px;
+  left: 14px;
+  padding: 7px 12px;
+  border: 1px solid rgba(36, 28, 43, 0.08);
+  background: rgba(255, 253, 248, 0.95);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.teacher-card-arrow {
+  width: 44px;
+  height: 44px;
+  right: 14px;
+  bottom: 14px;
+  background: var(--paper);
+  color: var(--plum-deep);
+}
+
+.teacher-card-body {
+  padding: 18px 14px 16px;
+}
+
+.teacher-card-head h3 {
+  font-size: 1.58rem;
+  letter-spacing: -0.03em;
+}
+
+.teacher-card-price {
+  padding: 6px 11px;
+  background: var(--plum-deep);
+  color: var(--sun);
+}
+
+.teacher-card-link {
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* ============ Accueil client : comment ça marche ============ */
+.how-section {
+  background-color: #22132e;
+  background-image: radial-gradient(circle at 88% 2%, rgba(243, 201, 105, 0.2), transparent 40%),
+    radial-gradient(circle at 4% 98%, rgba(229, 106, 65, 0.3), transparent 38%),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 22px);
+}
+
+.how-grid {
+  gap: 24px;
+}
+
+.how-step {
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.how-step:hover {
+  transform: translateY(-6px);
+  border-color: rgba(243, 201, 105, 0.5);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
+}
+
+.how-step-top {
+  margin-bottom: 48px;
+}
+
+.how-number {
+  font-size: 3.2rem;
+}
+
+.how-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: var(--sun);
+  color: var(--plum-deep);
+  transform: rotate(-4deg);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+}
+
+.how-step h3 {
+  font-size: 1.62rem;
+  letter-spacing: -0.02em;
+}
+
+.how-cta span {
+  color: rgba(255, 253, 250, 0.72);
+}
+
+/* ============ Accueil client : tarif ============ */
+.price-section {
+  padding-top: 92px;
+}
+
+.price-band {
+  padding: 52px 54px;
+  border-radius: 34px;
+  border: 2px solid var(--plum-deep);
+  background: linear-gradient(135deg, #f7e1a4 0%, #f9edd2 52%, #f4d8c8 100%);
+  box-shadow: 10px 10px 0 var(--plum-deep);
+}
+
+.price-band::before {
+  border-color: rgba(90, 58, 120, 0.3);
+}
+
+.price-amount {
+  font-size: clamp(5.2rem, 9vw, 7rem);
+  letter-spacing: -0.05em;
+}
+
+.price-spark {
+  width: 54px;
+  height: 54px;
+  background: var(--plum-deep);
+  color: var(--sun);
+  box-shadow: 0 5px 0 rgba(39, 23, 52, 0.25);
+}
+
+.price-list li {
+  font-weight: 700;
+}
+
+/* ============ Accueil client : appel final ============ */
+.final-card {
+  padding: 56px 58px;
+  border-radius: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: var(--plum-deep);
+  background-image: radial-gradient(circle at 92% 8%, rgba(243, 201, 105, 0.28), transparent 40%),
+    radial-gradient(circle at 4% 96%, rgba(229, 106, 65, 0.36), transparent 38%);
+  box-shadow: 10px 10px 0 var(--sun);
+}
+
+.final-card .btn-ghost {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fffdfa;
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.final-card .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+/* ============ Pied de page sombre ============ */
+.site-footer {
+  padding: 64px 0 28px;
+  background-color: var(--plum-night);
+  background-image: radial-gradient(circle at 90% 0%, rgba(243, 201, 105, 0.16), transparent 38%),
+    radial-gradient(circle at 2% 100%, rgba(229, 106, 65, 0.22), transparent 36%);
+  border-top: 0;
+  color: rgba(255, 253, 250, 0.72);
+}
+
+.site-footer .brand {
+  color: #fffdfa;
+}
+
+.site-footer .brand-name em {
+  color: var(--sun);
+}
+
+.footer-brand p {
+  color: rgba(255, 253, 250, 0.62);
+}
+
+.footer-col h4 {
+  color: var(--sun);
+}
+
+.footer-col ul {
+  color: rgba(255, 253, 250, 0.78);
+}
+
+.footer-col a:hover {
+  color: var(--sun);
+}
+
+.footer-contact svg {
+  color: var(--sun);
+}
+
+.footer-bottom {
+  border-top-color: rgba(255, 255, 255, 0.12);
+  color: rgba(255, 253, 250, 0.5);
+}
+
+/* ============ Page de choix Client / Prof ============ */
+.role-page {
+  background-color: var(--cream);
+  background-image: radial-gradient(980px 520px at 90% -10%, rgba(243, 201, 105, 0.45), transparent 62%),
+    radial-gradient(720px 460px at -4% 64%, rgba(90, 58, 120, 0.12), transparent 58%),
+    radial-gradient(600px 420px at 100% 100%, rgba(229, 106, 65, 0.12), transparent 55%);
+}
+
+.role-hero {
+  padding: 52px 0 8px;
+}
+
+.role-head {
+  max-width: 940px;
+  margin-bottom: 42px;
+}
+
+.role-head h1 {
+  font-size: clamp(3rem, 6.2vw, 5.3rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+
+.role-grid {
+  gap: 30px;
+}
+
+.role-card {
+  min-height: 640px;
+  padding: 32px 32px 28px;
+  border-radius: 36px;
+}
+
+.role-card-client {
+  background: linear-gradient(170deg, #fffdf8 0%, #fdf5e8 100%);
+  border: 1.5px solid rgba(36, 28, 43, 0.12);
+  box-shadow: 10px 10px 0 var(--sun), 0 30px 50px -34px rgba(36, 28, 43, 0.45);
+}
+
+.role-card-client:hover {
+  border-color: rgba(229, 106, 65, 0.4);
+  box-shadow: 10px 10px 0 var(--sun), 0 38px 58px -34px rgba(36, 28, 43, 0.5);
+}
+
+.role-card-prof {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 10px 10px 0 var(--terra), 0 34px 54px -34px rgba(39, 23, 52, 0.6);
+}
+
+.role-card-prof:hover {
+  box-shadow: 10px 10px 0 var(--terra), 0 42px 62px -34px rgba(39, 23, 52, 0.7);
+}
+
+.role-card:hover {
+  transform: translateY(-8px);
+}
+
+.role-tag {
+  padding: 7px 14px;
+  transform: rotate(-2deg);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.14);
+}
+
+.role-card-body h2 {
+  font-size: clamp(2.3rem, 3.6vw, 3.3rem);
+  letter-spacing: -0.035em;
+}
+
+.role-visual {
+  border-radius: 26px;
+}
+
+.role-visual-client {
+  background: linear-gradient(135deg, #f6e7d5 0%, #fbf0c9 100%);
+  border: 1px dashed rgba(90, 58, 120, 0.24);
+}
+
+.role-arrow {
+  width: 46px;
+  height: 46px;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.14);
+}
+
+/* ============ Fiche professeur ============ */
+.page-shell {
+  padding-top: 30px;
+  padding-bottom: 96px;
+}
+
+.profile-card {
+  border-radius: 38px;
+  border: 1.5px solid rgba(36, 28, 43, 0.12);
+  padding: 22px;
+  box-shadow: 9px 9px 0 rgba(243, 201, 105, 0.85), 0 28px 50px -36px rgba(36, 28, 43, 0.45);
+}
+
+.profile-photo {
+  border-radius: 28px;
+}
+
+.profile-price {
+  left: 18px;
+  bottom: 18px;
+  background: var(--sun);
+  border: 1.5px solid rgba(36, 28, 43, 0.15);
+  transform: rotate(-2deg);
+  box-shadow: 0 4px 0 rgba(36, 28, 43, 0.18);
+}
+
+.profile-price strong {
+  color: var(--plum-deep);
+}
+
+.profile-info h1 {
+  font-size: clamp(2.8rem, 4.8vw, 4.4rem);
+  letter-spacing: -0.04em;
+}
+
+.fact-icon {
+  border-radius: 12px;
+  background: var(--sun);
+  color: var(--plum-deep);
+}
+
+.profile-highlights span {
+  background: var(--paper);
+  border-color: rgba(36, 28, 43, 0.14);
+}
+
+/* ============ Créneaux et réservation ============ */
+.day-card {
+  border-radius: 22px;
+  border: 1px solid rgba(36, 28, 43, 0.11);
+  box-shadow: 0 4px 0 rgba(36, 28, 43, 0.04);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.day-card:hover {
+  border-color: rgba(90, 58, 120, 0.3);
+  box-shadow: 0 4px 0 rgba(90, 58, 120, 0.12);
+}
+
+.slot {
+  border-radius: 14px;
+  border: 1.5px solid rgba(36, 28, 43, 0.14);
+}
+
+.slot:not(:disabled):hover {
+  border-color: var(--terra);
+  box-shadow: 0 4px 0 rgba(229, 106, 65, 0.25);
+}
+
+.slot.is-selected {
+  background: var(--plum-deep);
+  border-color: var(--plum-deep);
+  box-shadow: 0 4px 0 rgba(39, 23, 52, 0.35), 0 12px 22px -12px rgba(39, 23, 52, 0.6);
+}
+
+.booking-summary {
+  border-radius: 28px;
+  border: 1.5px solid rgba(36, 28, 43, 0.16);
+  box-shadow: 8px 8px 0 var(--sun), 0 26px 44px -32px rgba(39, 23, 52, 0.5);
+}
+
+.booking-summary h3 {
+  font-size: 1.62rem;
+}
+
+.summary-slot {
+  border: 1px dashed rgba(90, 58, 120, 0.28);
+  border-radius: 18px;
+}
+
+/* ============ Formulaires et connexion ============ */
+.field input,
+.field textarea {
+  border-radius: 16px;
+  border: 1.5px solid rgba(36, 28, 43, 0.16);
+  background: #fffdfa;
+}
+
+.field input:focus,
+.field textarea:focus {
+  border-color: var(--terra);
+  box-shadow: 0 0 0 4px rgba(229, 106, 65, 0.15);
+}
+
+.auth-aside {
+  border-radius: 34px;
+  background: linear-gradient(155deg, #412756 0%, #1f1129 100%);
+  box-shadow: 9px 9px 0 var(--sun);
+}
+
+.auth-card {
+  border-radius: 34px;
+  border: 1.5px solid rgba(36, 28, 43, 0.1);
+  box-shadow: 0 26px 50px -36px rgba(36, 28, 43, 0.45);
+}
+
+/* ============ Inscription prof ============ */
+.onboarding-page {
+  background-color: var(--cream);
+  background-image: radial-gradient(900px 460px at 100% 0%, rgba(243, 201, 105, 0.34), transparent 60%),
+    radial-gradient(700px 420px at 0% 80%, rgba(90, 58, 120, 0.08), transparent 55%);
+}
+
+.onboarding-price {
+  background: var(--sun);
+  border: 1.5px solid rgba(36, 28, 43, 0.16);
+  box-shadow: 4px 4px 0 var(--plum-deep);
+  transform: rotate(-2deg);
+}
+
+.onboarding-price small {
+  color: var(--ink-soft);
+}
+
+.onboarding-card {
+  border-radius: 32px;
+  border: 1.5px solid rgba(36, 28, 43, 0.1);
+  box-shadow: 0 8px 0 rgba(90, 58, 120, 0.1), 0 30px 55px -38px rgba(36, 28, 43, 0.5);
+}
+
+.step-item.is-current button {
+  background: var(--plum-deep);
+  border-color: var(--plum-deep);
+  box-shadow: 0 6px 0 rgba(39, 23, 52, 0.18), 0 14px 24px -18px rgba(39, 23, 52, 0.5);
+}
+
+.step-item.is-current .step-bubble {
+  background: var(--sun);
+  color: var(--plum-deep);
+}
+
+.step-item.is-current .step-name {
+  color: #fffdfa;
+}
+
+.step-item.is-current .step-name small {
+  color: var(--sun);
+  opacity: 1;
+}
+
+.upload-box,
+.photo-field {
+  border-radius: 20px;
+  border-color: rgba(90, 58, 120, 0.2);
+}
+
+.choice-chip.is-selected,
+.time-chip.is-selected {
+  background: var(--plum-deep);
+  border-color: var(--plum-deep);
+}
+
+.notif-activate {
+  border-radius: 20px;
+  background: linear-gradient(135deg, #f8e9c9, #fbe3d6);
+  border: 1.5px solid rgba(229, 106, 65, 0.3);
+}
+
+/* ============ Espace prof ============ */
+.prof-space-hero {
+  padding: 52px 0 58px;
+  background-color: #22132e;
+  background-image: radial-gradient(circle at 88% -4%, rgba(243, 201, 105, 0.26), transparent 44%),
+    radial-gradient(circle at 2% 104%, rgba(229, 106, 65, 0.32), transparent 40%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.prof-space-hero h1 {
+  font-size: clamp(2.5rem, 4.8vw, 3.8rem);
+  letter-spacing: -0.035em;
+}
+
+.prof-hero-status-card {
+  border-radius: 24px;
+  background: rgba(255, 253, 250, 0.09);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18);
+}
+
+.prof-card {
+  border-radius: 26px;
+  border: 1px solid rgba(36, 28, 43, 0.1);
+  box-shadow: 0 6px 0 rgba(36, 28, 43, 0.05), 0 22px 40px -32px rgba(36, 28, 43, 0.4);
+}
+
+.prof-notif-card {
+  border-top: 4px solid var(--terra);
+}
+
+/* ============ Paiement, confirmation, mes cours ============ */
+.order-card {
+  border-radius: 28px;
+  border: 1.5px solid rgba(36, 28, 43, 0.12);
+  box-shadow: 8px 8px 0 rgba(243, 201, 105, 0.85);
+}
+
+.pay-card {
+  border-radius: 28px;
+  border: 1.5px solid rgba(36, 28, 43, 0.12);
+  box-shadow: 8px 8px 0 rgba(90, 58, 120, 0.14), var(--shadow-md);
+}
+
+.ticket {
+  overflow: visible;
+  border-radius: 26px;
+  border: 1.5px solid rgba(36, 28, 43, 0.14);
+  box-shadow: 8px 8px 0 var(--sun), 0 26px 44px -32px rgba(39, 23, 52, 0.45);
+}
+
+.ticket::before,
+.ticket::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border-radius: 50%;
+  background: var(--cream);
+  border: 1.5px solid rgba(36, 28, 43, 0.14);
+}
+
+.ticket::before {
+  left: -13px;
+}
+
+.ticket::after {
+  right: -13px;
+}
+
+.account-hero {
+  background: radial-gradient(760px 380px at 90% 0%, rgba(243, 201, 105, 0.35), transparent 62%),
+    linear-gradient(180deg, #f6efe1 0%, var(--cream) 100%);
+  border-bottom: 1px solid rgba(36, 28, 43, 0.08);
+}
+
+.booking-card {
+  border-radius: 24px;
+  border: 1px solid rgba(36, 28, 43, 0.11);
+  box-shadow: 0 5px 0 rgba(36, 28, 43, 0.04), 0 18px 32px -28px rgba(36, 28, 43, 0.4);
+}
+
+.booking-date {
+  border-radius: 16px;
+  background: linear-gradient(160deg, #412756, #271734);
+  box-shadow: 0 4px 0 rgba(39, 23, 52, 0.25);
+}
+
+.empty-state,
+.simple-card {
+  border-radius: 30px;
+  border-style: solid;
+  border-color: rgba(36, 28, 43, 0.1);
+  box-shadow: 0 6px 0 rgba(36, 28, 43, 0.04);
+}
+
+/* ============ Adaptations ============ */
+@media (max-width: 1080px) {
+  .price-band {
+    box-shadow: 8px 8px 0 var(--plum-deep);
+  }
+}
+
+@media (max-width: 980px) {
+  .profile-card {
+    box-shadow: 6px 6px 0 rgba(243, 201, 105, 0.85), 0 24px 44px -36px rgba(36, 28, 43, 0.4);
+  }
+
+  .role-card-client {
+    box-shadow: 8px 8px 0 var(--sun);
+  }
+
+  .role-card-prof {
+    box-shadow: 8px 8px 0 var(--terra);
+  }
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    top: 8px;
+    width: calc(100% - 20px);
+    margin-top: 8px;
+  }
+
+  .header-inner {
+    height: 62px;
+    padding: 0 8px 0 14px;
+  }
+
+  .hero {
+    padding-top: 36px;
+    padding-bottom: 68px;
+  }
+
+  .price-band {
+    padding: 32px 24px;
+    border-radius: 28px;
+    box-shadow: 6px 6px 0 var(--plum-deep);
+  }
+
+  .final-card {
+    padding: 38px 26px;
+    border-radius: 32px;
+    box-shadow: 6px 6px 0 var(--sun);
+  }
+
+  .role-card {
+    padding: 26px 22px 22px;
+    border-radius: 30px;
+  }
+
+  .role-card-client {
+    box-shadow: 6px 6px 0 var(--sun);
+  }
+
+  .role-card-prof {
+    box-shadow: 6px 6px 0 var(--terra);
+  }
+
+  .booking-summary,
+  .order-card,
+  .pay-card,
+  .auth-aside,
+  .ticket {
+    box-shadow: 5px 5px 0 rgba(243, 201, 105, 0.85), 0 22px 38px -30px rgba(39, 23, 52, 0.45);
+  }
+
+  .pay-card {
+    box-shadow: 5px 5px 0 rgba(90, 58, 120, 0.14), var(--shadow-md);
+  }
+
+  .onboarding-card {
+    border-radius: 26px;
+  }
+
+  .role-ticker {
+    margin-top: 34px;
+  }
+}
+
+@media (max-width: 560px) {
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+
+  .header-inner .brand-name {
+    display: inline;
+    font-size: 1rem;
+  }
+
+  .header-actions .btn-sm {
+    padding: 8px 11px;
+    font-size: 0.74rem;
+  }
+
+  .hero-sticker {
+    width: 82px;
+    height: 82px;
+    top: 0;
+    left: 0;
+  }
+
+  .hero-sticker strong {
+    font-size: 1.32rem;
+  }
+
+  .hero-badge {
+    left: 0;
+    bottom: 14px;
+  }
+
+  .hero-photo {
+    border-width: 5px;
+  }
+
+  .hero-ticker {
+    margin-top: -26px;
+  }
+
+  .ticket::before,
+  .ticket::after {
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+  }
+
+  .ticket::before {
+    left: -11px;
+  }
+
+  .ticket::after {
+    right: -11px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-inner {
+    height: 58px;
+    gap: 6px;
+    padding: 0 6px 0 12px;
+  }
+
+  .header-inner .brand {
+    font-size: 1.04rem;
+  }
+
+  .header-inner .brand-name {
+    font-size: 0.98rem;
+  }
+
+  .header-actions {
+    gap: 5px;
+  }
+
+  .header-actions .btn-sm {
+    padding: 8px 10px;
+    font-size: 0.72rem;
+  }
+
+  /* Sur petit écran, le lien « Se connecter » reste accessible plus bas (pages Connexion et pied de page). */
+  .header-inner .header-actions a.btn-ghost {
+    display: none;
+  }
+
+  .subject-ticker-item {
+    font-size: 0.96rem;
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .header-inner .brand-mark {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subject-ticker-track {
+    animation: none;
+  }
+}
