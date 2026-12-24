@@ -275,12 +275,12 @@ export async function notifyTeacherOnBooking(booking: {
   teacher_id: string;
   start_at: string;
 }): Promise<void> {
-  const match = /^prof-(\d+)$/.exec(booking.teacher_id);
-  if (!match) return;
+  const accountId = teacherIdNumber(booking.teacher_id);
+  if (accountId === null) return;
 
   const account = await dbGet<{ id: number; notifications_enabled: number; subject: string }>(
     "SELECT id, notifications_enabled, subject FROM teacher_accounts WHERE id = ?",
-    [Number(match[1])],
+    [accountId],
   );
   if (!account || !account.notifications_enabled) return;
 

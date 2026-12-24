@@ -215,7 +215,7 @@ export default function TeacherSchedule({ teacher, slots, isLoggedIn, initialSlo
             disabled={!selected || loading}
           >
             <LockIcon size={18} />
-            {loading ? "Ouverture du paiement…" : "Réserver et payer 25 €"}
+            {loading ? "Ouverture du paiement…" : `Réserver et payer ${PRICE_LABEL}`}
           </button>
         ) : selected ? (
           <Link href={loginHref} className="btn btn-primary btn-lg btn-block">
@@ -230,7 +230,7 @@ export default function TeacherSchedule({ teacher, slots, isLoggedIn, initialSlo
 
         <p className="summary-note">
           {isLoggedIn
-            ? "Paiement unique de 25 €. Annulation gratuite jusqu'à 24 h avant le cours."
+            ? `Paiement unique de ${PRICE_LABEL}. Annulation gratuite jusqu'à 24 h avant le cours.`
             : "Vous reviendrez sur ce créneau après connexion pour finaliser le paiement."}
         </p>
       </aside>

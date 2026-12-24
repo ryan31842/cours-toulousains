@@ -7,22 +7,16 @@ import TeacherCard from "@/components/TeacherCard";
 import { ArrowRight, CalendarIcon, Check, CreditCard, GraduationCap, Sparkles } from "@/components/Icons";
 import { PRICE_LABEL } from "@/lib/constants";
 import { listApprovedTeachers } from "@/lib/enseignants";
-import { SEO_FAQS, SITE_NAME, faqJsonLd, socialMetadata, teacherListJsonLd } from "@/lib/seo";
+import { CLIENTS_DESCRIPTION, SEO_FAQS, SEO_TITLE, SITE_NAME, faqJsonLd, socialMetadata, teacherListJsonLd } from "@/lib/seo";
 import { getRequestOrigin } from "@/lib/site";
 
-const CLIENTS_TITLE = "Cours particuliers pas cher à Toulouse, 25 € l'heure";
-const CLIENTS_DESCRIPTION =
-  "Cours particuliers pas cher à Toulouse : 25 € l'heure tout compris, sans abonnement. Choisissez votre professeur particulier, consultez son emploi du temps et réservez un cours d'une heure, à domicile ou en visio.";
+const PAGE_TITLE = `${SEO_TITLE} | ${SITE_NAME}`;
 
 export const metadata: Metadata = {
-  title: { absolute: `${CLIENTS_TITLE} | ${SITE_NAME}` },
+  title: { absolute: PAGE_TITLE },
   description: CLIENTS_DESCRIPTION,
   alternates: { canonical: "/clients" },
-  ...socialMetadata({
-    title: `${CLIENTS_TITLE} · ${SITE_NAME}`,
-    description: CLIENTS_DESCRIPTION,
-    path: "/clients",
-  }),
+  ...socialMetadata({ title: PAGE_TITLE, description: CLIENTS_DESCRIPTION, path: "/clients" }),
 };
 
 const STEPS = [
@@ -40,7 +34,7 @@ const STEPS = [
   },
   {
     number: "03",
-    title: "Réservez et payez 25 €",
+    title: `Réservez et payez ${PRICE_LABEL}`,
     text: "Créez votre compte parent, sélectionnez l'heure qui vous convient et réglez en ligne. Votre cours est immédiatement confirmé.",
     icon: <CreditCard size={22} />,
   },

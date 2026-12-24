@@ -5,7 +5,7 @@ import { ArrowRight, CalendarIcon, Check } from "@/components/Icons";
 import TeacherImage from "@/components/TeacherImage";
 import { getCurrentUser } from "@/lib/auth";
 import { expireStaleBookings, getBookingsForUser, type BookingRow } from "@/lib/bookings";
-import { CONTACT_EMAIL, formatEuros } from "@/lib/constants";
+import { CONTACT_EMAIL, PRICE_LABEL, formatEuros } from "@/lib/constants";
 import { findTeacherById } from "@/lib/enseignants";
 import { isStripeEnabled } from "@/lib/payments";
 import { formatDayLabelParis, formatTimeParis, getDateBlock } from "@/lib/time";
@@ -70,7 +70,7 @@ async function BookingCard({
         <strong className="booking-price">{formatEuros(booking.amount_cents)}</strong>
         {canPayDemo ? (
           <Link href={`/paiement/${booking.id}`} className="btn btn-primary btn-sm">
-            Payer 25 €
+            Payer {PRICE_LABEL}
           </Link>
         ) : null}
       </div>

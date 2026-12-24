@@ -12,17 +12,15 @@ import {
 import SubjectTicker from "@/components/SubjectTicker";
 import { getCurrentUser } from "@/lib/auth";
 import { PRICE_LABEL } from "@/lib/constants";
-import { socialMetadata } from "@/lib/seo";
+import { HOME_DESCRIPTION, SEO_TITLE, SITE_NAME, socialMetadata } from "@/lib/seo";
 
-const HOME_TITLE = "Cours particuliers pas cher à Toulouse, 25 € l'heure | Cours Toulousains";
-const HOME_DESCRIPTION =
-  "Cours particuliers pas cher à Toulouse : 25 € l'heure tout compris, à domicile ou en visio. Choisissez votre professeur particulier, consultez ses créneaux et réservez un cours d'une heure, sans abonnement.";
+const PAGE_TITLE = `${SEO_TITLE} | ${SITE_NAME}`;
 
 export const metadata: Metadata = {
-  title: { absolute: HOME_TITLE },
+  title: { absolute: PAGE_TITLE },
   description: HOME_DESCRIPTION,
   alternates: { canonical: "/" },
-  ...socialMetadata({ title: HOME_TITLE, description: HOME_DESCRIPTION, path: "/" }),
+  ...socialMetadata({ title: PAGE_TITLE, description: HOME_DESCRIPTION, path: "/" }),
 };
 
 export default async function RoleChoicePage() {
