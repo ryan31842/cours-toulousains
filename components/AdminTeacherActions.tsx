@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type AdminTeacherActionsProps = {
@@ -11,21 +11,30 @@ type AdminTeacherActionsProps = {
 
 export default function AdminTeacherActions({ id, approved, name }: AdminTeacherActionsProps) {
   const router = useRouter();
+  const [isApproved, setIsApproved] = useState(approved);
   const [busy, setBusy] = useState<"approve" | "delete" | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    setIsApproved(approved);
+  }, [approved]);
+
   async function toggleApproval() {
     if (busy) return;
+    const next = !isApproved;
+    // Bouton mis à jour immédiatement, annulé si le serveur refuse.
+    setIsApproved(next);
     setError(null);
     setBusy("approve");
     try {
       const response = await fetch(`/api/admin/enseignants/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ approved: !approved }),
+        body: JSON.stringify({ approved: next }),
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
+        setIsApproved(!next);
         setError(data.error ?? "La mise à jour a échoué.");
         setBusy(null);
         return;
@@ -33,6 +42,7 @@ export default function AdminTeacherActions({ id, approved, name }: AdminTeacher
       router.refresh();
       setBusy(null);
     } catch {
+      setIsApproved(!next);
       setError("Connexion impossible. Réessayez.");
       setBusy(null);
     }
@@ -68,11 +78,11 @@ export default function AdminTeacherActions({ id, approved, name }: AdminTeacher
       <div className="admin-actions-buttons">
         <button
           type="button"
-          className={approved ? "btn btn-ghost btn-sm" : "btn btn-primary btn-sm"}
+          className={isApproved ? "btn btn-ghost btn-sm" : "btn btn-primary btn-sm"}
           onClick={toggleApproval}
           disabled={busy !== null}
         >
-          {busy === "approve" ? "Mise à jour…" : approved ? "Retirer la validation" : "Valider ce prof"}
+          {busy === "approve" ? "Mise à jour…" : isApproved ? "Retirer la validation" : "Valider ce prof"}
         </button>
         <button type="button" className="admin-delete-btn" onClick={removeTeacher} disabled={busy !== null}>
           {busy === "delete" ? "Suppression…" : "Supprimer"}

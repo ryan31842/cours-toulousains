@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { hashPassword, normalizeEmail, type SessionUser } from "./auth";
+import { cachedRead, invalidateCache } from "./cache";
 import { blobToBuffer, bufferToBlob, dbAll, dbGet, dbRun, dbTransaction, isConstraintError } from "./db";
 import { LEVEL_OPTIONS, MODE_OPTIONS, TIME_OPTIONS, WEEK_DAY_OPTIONS } from "./teacherOptions";
 import type { Accent, DayAvailability, Teacher } from "./teachers";
@@ -45,6 +46,10 @@ const ACCOUNT_COLUMNS = `id, user_id, email, slug, first_name, last_name, subjec
   notifications_enabled, approved, created_at, updated_at,
   CASE WHEN cv_data IS NULL THEN 0 ELSE 1 END AS has_cv,
   CASE WHEN photo_data IS NULL THEN 0 ELSE 1 END AS has_photo`;
+
+const TEACHER_CACHE_PREFIX = "teacher:";
+// Les fiches changent rarement : réponse immédiate depuis la mémoire, rafraîchie en arrière-plan.
+const TEACHER_CACHE = { freshSeconds: 5, staleSeconds: 30 };
 
 const ACCENTS: Accent[] = ["plum", "terra", "sage", "sun"];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -129,19 +134,23 @@ function teacherIdNumber(id: string): number | null {
 
 /** Professeurs validés par l'administration, visibles par les parents. */
 export async function listApprovedTeachers(): Promise<Teacher[]> {
-  const rows = await dbAll<TeacherAccountRow>(
-    `SELECT ${ACCOUNT_COLUMNS} FROM teacher_accounts WHERE approved = 1 ORDER BY id ASC`,
-  );
-  return rows.map(rowToTeacher);
+  return cachedRead(`${TEACHER_CACHE_PREFIX}list`, TEACHER_CACHE, async () => {
+    const rows = await dbAll<TeacherAccountRow>(
+      `SELECT ${ACCOUNT_COLUMNS} FROM teacher_accounts WHERE approved = 1 ORDER BY id ASC`,
+    );
+    return rows.map(rowToTeacher);
+  });
 }
 
 /** Fiche publique d'un professeur : uniquement s'il est validé. */
 export async function findTeacherBySlug(slug: string): Promise<Teacher | undefined> {
-  const row = await dbGet<TeacherAccountRow>(
-    `SELECT ${ACCOUNT_COLUMNS} FROM teacher_accounts WHERE slug = ? AND approved = 1`,
-    [slug],
-  );
-  return row ? rowToTeacher(row) : undefined;
+  return cachedRead(`${TEACHER_CACHE_PREFIX}slug:${slug}`, TEACHER_CACHE, async () => {
+    const row = await dbGet<TeacherAccountRow>(
+      `SELECT ${ACCOUNT_COLUMNS} FROM teacher_accounts WHERE slug = ? AND approved = 1`,
+      [slug],
+    );
+    return row ? rowToTeacher(row) : undefined;
+  });
 }
 
 /** Professeur réservable : uniquement s'il est validé par l'administration. */
@@ -179,6 +188,7 @@ export async function setTeacherApproved(accountId: number, approved: boolean): 
     new Date().toISOString(),
     accountId,
   ]);
+  invalidateCache(TEACHER_CACHE_PREFIX);
   return true;
 }
 
@@ -195,6 +205,7 @@ export async function deleteTeacherAccount(accountId: number): Promise<boolean> 
     await tx.execute({ sql: "DELETE FROM sessions WHERE user_id = ?", args: [account.user_id] });
     await tx.execute({ sql: "DELETE FROM users WHERE id = ?", args: [account.user_id] });
   });
+  invalidateCache(TEACHER_CACHE_PREFIX);
   return true;
 }
 
@@ -256,16 +267,6 @@ export async function markNotificationsRead(teacherAccountId: number): Promise<v
     new Date().toISOString(),
     teacherAccountId,
   ]);
-}
-
-export async function getUnreadNotificationCountByUser(userId: number): Promise<number> {
-  const row = await dbGet<{ count: number | bigint }>(
-    `SELECT COUNT(*) AS count
-     FROM notifications n JOIN teacher_accounts t ON t.id = n.teacher_id
-     WHERE t.user_id = ? AND n.read_at IS NULL`,
-    [userId],
-  );
-  return Number(row?.count ?? 0);
 }
 
 /** Crée une notification pour le professeur quand un cours est confirmé et payé. */
@@ -505,9 +506,10 @@ export async function createTeacherAccount(raw: unknown): Promise<SignupOk | Sig
       return { userId };
     });
 
+    invalidateCache(TEACHER_CACHE_PREFIX);
     return {
       ok: true,
-      user: { id: result.userId, firstName, lastName, email, role: "teacher" },
+      user: { id: result.userId, firstName, lastName, email, role: "teacher", unreadCount: 0 },
     };
   } catch (error) {
     if (isConstraintError(error)) {

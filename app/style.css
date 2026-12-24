@@ -1348,3 +1348,152 @@ h2 {
     font-size: 1.55rem;
   }
 }
+
+/* ============ Réactivité : retour immédiat au clic ============ */
+.navigation-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 200;
+  height: 3px;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.navigation-progress.is-active {
+  opacity: 1;
+}
+
+.navigation-progress span {
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--terra), var(--sun), var(--terra));
+  animation: nav-progress-move 0.65s linear infinite;
+}
+
+@keyframes nav-progress-move {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(235%);
+  }
+}
+
+/* Écran de chargement instantané pendant la navigation. */
+.route-loading {
+  min-height: 62vh;
+  padding: 96px 28px;
+}
+
+.route-loading-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1124px;
+  margin: 0 auto;
+}
+
+.route-loading-line,
+.route-loading-card {
+  border-radius: 16px;
+  background: linear-gradient(100deg, rgba(90, 58, 120, 0.08) 30%, rgba(90, 58, 120, 0.17) 50%, rgba(90, 58, 120, 0.08) 70%);
+  background-size: 260% 100%;
+  animation: route-loading-shimmer 1.1s linear infinite;
+}
+
+.route-loading-line {
+  width: 100%;
+  height: 22px;
+}
+
+.route-loading-line.is-title {
+  width: 62%;
+  height: 54px;
+  border-radius: 20px;
+}
+
+.route-loading-line.is-short {
+  width: 38%;
+}
+
+.route-loading-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin-top: 22px;
+}
+
+.route-loading-card {
+  height: 190px;
+  border-radius: 26px;
+}
+
+@keyframes route-loading-shimmer {
+  from {
+    background-position: 130% 0;
+  }
+  to {
+    background-position: -130% 0;
+  }
+}
+
+/* Enfoncement immédiat des éléments cliquables. */
+.header-nav a:active {
+  background: rgba(90, 58, 120, 0.14);
+}
+
+.btn:active {
+  transform: translateY(2px) scale(0.985);
+  transition-duration: 0.05s;
+}
+
+.role-card:active,
+.teacher-card:active {
+  transform: translateY(-2px) scale(0.985);
+  transition-duration: 0.06s;
+}
+
+.slot:not(:disabled):active {
+  transform: scale(0.96);
+  transition-duration: 0.05s;
+}
+
+.faq-item summary:active,
+.footer-col a:active,
+.breadcrumb a:active,
+.account-link:active {
+  opacity: 0.65;
+}
+
+@media (max-width: 760px) {
+  .route-loading {
+    padding: 64px 20px;
+  }
+
+  .route-loading-line.is-title {
+    width: 85%;
+    height: 42px;
+  }
+
+  .route-loading-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .route-loading-card:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navigation-progress span,
+  .route-loading-line,
+  .route-loading-card {
+    animation: none;
+  }
+}

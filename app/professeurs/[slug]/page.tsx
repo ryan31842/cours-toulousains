@@ -15,7 +15,7 @@ import {
   MapPin,
 } from "@/components/Icons";
 import { getCurrentUser } from "@/lib/auth";
-import { expireStaleBookings, getTakenSlotIds } from "@/lib/bookings";
+import { getTakenSlotIds } from "@/lib/bookings";
 import { PRICE_LABEL } from "@/lib/constants";
 import { generateSlots, type SlotView } from "@/lib/slots";
 import { findTeacherBySlug } from "@/lib/enseignants";
@@ -55,9 +55,8 @@ export default async function TeacherPage({ params, searchParams }: PageProps) {
   if (!teacher) notFound();
 
   const origin = getRequestOrigin(await headers());
-  const user = await getCurrentUser();
-  await expireStaleBookings();
-  const takenIds = await getTakenSlotIds();
+  // Les créneaux en attente expirés sont déjà exclus par getTakenSlotIds : un seul aller-retour base.
+  const [user, takenIds] = await Promise.all([getCurrentUser(), getTakenSlotIds()]);
   const slots: SlotView[] = generateSlots(teacher).map((slot) => ({
     ...slot,
     available: !takenIds.has(slot.id),

@@ -87,9 +87,8 @@ export default async function MesCoursPage({
   const user = await getCurrentUser();
   if (!user) redirect(`/connexion?next=${encodeURIComponent("/mes-cours")}`);
 
-  await expireStaleBookings();
   const nowISO = new Date().toISOString();
-  const bookings = await getBookingsForUser(user.id);
+  const [, bookings] = await Promise.all([expireStaleBookings(), getBookingsForUser(user.id)]);
   const upcoming = bookings.filter(
     (booking) => booking.start_at >= nowISO && (booking.status === "confirmed" || booking.status === "pending"),
   );

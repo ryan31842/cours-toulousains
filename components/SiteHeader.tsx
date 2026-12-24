@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
-import { getUnreadNotificationCountByUser } from "@/lib/enseignants";
 import { Bell } from "./Icons";
 import LogoutButton from "./LogoutButton";
 
 export default async function SiteHeader() {
   const user = await getCurrentUser();
   const isTeacher = user?.role === "teacher";
-  const unread = isTeacher && user ? await getUnreadNotificationCountByUser(user.id) : 0;
+  const unread = isTeacher ? (user?.unreadCount ?? 0) : 0;
   const badge = unread > 9 ? "9+" : String(unread);
 
   return (

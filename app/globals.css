@@ -32,7 +32,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -67,6 +66,23 @@ input {
 
 button {
   cursor: pointer;
+}
+
+/* Réponse immédiate au toucher : pas de délai de double-tap ni de flash bleu sur mobile. */
+a,
+button,
+summary,
+label,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+a,
+button,
+summary {
+  -webkit-tap-highlight-color: transparent;
 }
 
 ul,
@@ -353,23 +369,23 @@ h2 em {
 }
 
 .hero-copy > * {
-  animation: rise 0.6s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+  animation: rise 0.28s cubic-bezier(0.2, 0.6, 0.2, 1) both;
 }
 
 .hero-copy > *:nth-child(2) {
-  animation-delay: 0.06s;
+  animation-delay: 0.03s;
 }
 
 .hero-copy > *:nth-child(3) {
-  animation-delay: 0.12s;
+  animation-delay: 0.06s;
 }
 
 .hero-copy > *:nth-child(4) {
-  animation-delay: 0.18s;
+  animation-delay: 0.09s;
 }
 
 .hero-copy > *:nth-child(5) {
-  animation-delay: 0.24s;
+  animation-delay: 0.12s;
 }
 
 @keyframes rise {
@@ -3007,10 +3023,6 @@ h2 em {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
   *,
   *::before,
   *::after {

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { headers } from "next/headers";
 import { CONTACT_EMAIL, PRICE_CENTS, PRICE_LABEL } from "./constants";
 import { getRequestOrigin } from "./site";
@@ -68,14 +69,15 @@ export const SEO_FAQS = [
   },
 ];
 
-/** Origine publique du site : NEXT_PUBLIC_SITE_URL, sinon l'hôte de la requête. */
-export async function getSiteOrigin(): Promise<string> {
+/** Origine publique du site : NEXT_PUBLIC_SITE_URL, sinon l'hôte de la requête (une seule lecture par requête). */
+export const getSiteOrigin = cache(async (): Promise<string> => {
+  if (process.env.NEXT_PUBLIC_SITE_URL?.trim()) return getRequestOrigin(new Headers());
   try {
     return getRequestOrigin(await headers());
   } catch {
     return getRequestOrigin(new Headers());
   }
-}
+});
 
 type SocialInput = {
   title: string;

@@ -7,6 +7,7 @@ import "./onboarding.css";
 import "./prof-space.css";
 import "./style.css";
 import JsonLd from "@/components/JsonLd";
+import NavigationProgress from "@/components/NavigationProgress";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import {
@@ -62,6 +63,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="fr">
       <body>
         <JsonLd data={organizationJsonLd(origin)} />
+        <NavigationProgress />
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />

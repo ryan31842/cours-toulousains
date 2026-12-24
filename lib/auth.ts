@@ -13,6 +13,7 @@ export type SessionUser = {
   lastName: string;
   email: string;
   role: UserRole;
+  unreadCount: number;
 };
 
 type UserRow = {
@@ -31,6 +32,7 @@ type SessionRow = {
   last_name: string;
   email: string;
   role?: string;
+  unread_count?: number | bigint;
 };
 
 export function normalizeEmail(email: string): string {
@@ -82,6 +84,7 @@ export async function createUser(input: {
       lastName: input.lastName,
       email: normalizeEmail(input.email),
       role: "parent",
+      unreadCount: 0,
     };
   } catch (error) {
     if (isConstraintError(error)) return null;
@@ -122,8 +125,11 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (!token) return null;
 
+  // Le nombre de notifications non lues est calculé dans la même requête (un seul aller-retour base).
   const row = await dbGet<SessionRow>(
-    `SELECT s.expires_at, u.id, u.first_name, u.last_name, u.email, u.role
+    `SELECT s.expires_at, u.id, u.first_name, u.last_name, u.email, u.role,
+       (SELECT COUNT(*) FROM notifications n JOIN teacher_accounts t ON t.id = n.teacher_id
+        WHERE t.user_id = u.id AND n.read_at IS NULL) AS unread_count
      FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token = ?`,
     [token],
@@ -140,5 +146,6 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     lastName: row.last_name,
     email: row.email,
     role: toUserRole(row.role),
+    unreadCount: Number(row.unread_count ?? 0),
   };
 }

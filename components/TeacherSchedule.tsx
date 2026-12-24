@@ -62,7 +62,7 @@ export default function TeacherSchedule({ teacher, slots, isLoggedIn, initialSlo
     setError(null);
     if (typeof window !== "undefined" && window.matchMedia("(max-width: 960px)").matches) {
       window.setTimeout(() => {
-        document.getElementById("reservation-resume")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        document.getElementById("reservation-resume")?.scrollIntoView({ behavior: "auto", block: "start" });
       }, 80);
     }
   }

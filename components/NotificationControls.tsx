@@ -17,6 +17,8 @@ export function NotificationToggle({ initialEnabled }: { initialEnabled: boolean
   async function toggle() {
     if (loading) return;
     const next = !enabled;
+    // Bascule visible immédiatement, annulée si le serveur refuse.
+    setEnabled(next);
     setLoading(true);
     setError(null);
     try {
@@ -27,12 +29,13 @@ export function NotificationToggle({ initialEnabled }: { initialEnabled: boolean
       });
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
+        setEnabled(!next);
         setError(data.error ?? "Impossible de modifier les notifications.");
         return;
       }
-      setEnabled(next);
       router.refresh();
     } catch {
+      setEnabled(!next);
       setError("Connexion impossible. Réessayez.");
     } finally {
       setLoading(false);
