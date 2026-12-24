@@ -158,10 +158,6 @@ h2 {
   animation: ticker-scroll 34s linear infinite;
 }
 
-.subject-ticker:hover .subject-ticker-track {
-  animation-play-state: paused;
-}
-
 .subject-ticker-group {
   display: flex;
   align-items: center;
