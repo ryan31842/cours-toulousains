@@ -6,15 +6,56 @@ import type { Teacher } from "./teachers";
 export const SITE_NAME = "Cours Toulousains";
 export const SITE_TAGLINE = `Cours particuliers à Toulouse, ${PRICE_LABEL} l'heure`;
 export const SITE_DESCRIPTION =
-  "Cours Toulousains : choisissez votre professeur particulier à Toulouse, consultez son emploi du temps et réservez un cours d'une heure pour 25 €. À domicile ou en visio.";
+  "Cours Toulousains : des cours particuliers pas cher à Toulouse, 25 € l'heure tout compris. Choisissez votre professeur particulier, consultez son emploi du temps et réservez un cours d'une heure, à domicile ou en visio.";
 export const SITE_KEYWORDS = [
   "Cours Toulousains",
+  "cours particuliers",
   "cours particuliers Toulouse",
-  "soutien scolaire Toulouse",
+  "cours particuliers pas cher",
+  "cours particuliers pas cher Toulouse",
+  "cours particuliers pas chers",
+  "cours particuliers pas chers Toulouse",
+  "cours particulier pas cher Toulouse",
+  "cours particulier Toulouse 25 euros",
   "professeur particulier Toulouse",
+  "professeur particulier pas cher Toulouse",
+  "soutien scolaire Toulouse",
+  "soutien scolaire pas cher",
   "cours à domicile Toulouse",
   "cours en visio",
   "aide aux devoirs Toulouse",
+  "cours de maths Toulouse",
+  "cours de physique-chimie Toulouse",
+  "cours d'anglais Toulouse",
+];
+
+/** Questions fréquentes affichées sur la page clients et reprises dans les données structurées. */
+export const SEO_FAQS = [
+  {
+    question: "Combien coûte un cours particulier à Toulouse ?",
+    answer:
+      "Un cours particulier d'une heure avec un professeur de Cours Toulousains coûte 25 € tout compris, sans abonnement ni frais de dossier.",
+  },
+  {
+    question: "Qu'est-ce qui est inclus dans un cours particulier pas cher ?",
+    answer:
+      "Le prix de 25 € comprend un cours d'une heure en tête-à-tête avec un professeur validé par notre équipe, à domicile à Toulouse ou en visio selon le professeur. Vous payez uniquement le cours réservé.",
+  },
+  {
+    question: "Quelles matières et quels niveaux sont proposés ?",
+    answer:
+      "Les professeurs de Cours Toulousains accompagnent les élèves du primaire, du collège et du lycée en mathématiques, physique-chimie, français, anglais, SVT, histoire-géographie et aide aux devoirs. La liste des matières disponibles est indiquée sur chaque fiche professeur.",
+  },
+  {
+    question: "Comment réserver un cours particulier à Toulouse ?",
+    answer:
+      "Choisissez un professeur, consultez son emploi du temps sur 14 jours, sélectionnez un créneau libre, créez votre compte parent et payez 25 € en ligne. Le cours est confirmé immédiatement.",
+  },
+  {
+    question: "Faut-il payer un abonnement pour prendre des cours particuliers ?",
+    answer:
+      "Non. Cours Toulousains fonctionne sans abonnement et sans engagement : chaque cours d'une heure est réservé et payé à l'unité pour 25 €.",
+  },
 ];
 
 /** Origine publique du site : NEXT_PUBLIC_SITE_URL, sinon l'hôte de la requête. */
@@ -86,6 +127,8 @@ export function organizationJsonLd(origin: string) {
           addressCountry: "FR",
         },
         areaServed: { "@type": "City", name: "Toulouse" },
+        slogan: "Cours particuliers pas cher à Toulouse, 25 € l'heure",
+        knowsAbout: ["Cours particuliers", "Soutien scolaire", "Aide aux devoirs", "Mathématiques", "Physique-Chimie"],
         priceRange: PRICE_LABEL,
         currenciesAccepted: "EUR",
         makesOffer: {
@@ -111,6 +154,22 @@ export function organizationJsonLd(origin: string) {
         publisher: { "@id": orgId },
       },
     ],
+  };
+}
+
+/** Questions fréquentes, pour aider Google à comprendre l'offre et le tarif. */
+export function faqJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: SEO_FAQS.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
   };
 }
 

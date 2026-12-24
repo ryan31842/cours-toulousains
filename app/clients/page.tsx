@@ -7,15 +7,15 @@ import TeacherCard from "@/components/TeacherCard";
 import { ArrowRight, CalendarIcon, Check, CreditCard, GraduationCap, Sparkles } from "@/components/Icons";
 import { PRICE_LABEL } from "@/lib/constants";
 import { listApprovedTeachers } from "@/lib/enseignants";
-import { SITE_NAME, socialMetadata, teacherListJsonLd } from "@/lib/seo";
+import { SEO_FAQS, SITE_NAME, faqJsonLd, socialMetadata, teacherListJsonLd } from "@/lib/seo";
 import { getRequestOrigin } from "@/lib/site";
 
-const CLIENTS_TITLE = "Cours particuliers à Toulouse, 25 € l'heure";
+const CLIENTS_TITLE = "Cours particuliers pas cher à Toulouse, 25 € l'heure";
 const CLIENTS_DESCRIPTION =
-  "Cours Toulousains : choisissez votre professeur particulier à Toulouse, consultez son emploi du temps et réservez un cours d'une heure pour 25 €. À domicile ou en visio.";
+  "Cours particuliers pas cher à Toulouse : 25 € l'heure tout compris, sans abonnement. Choisissez votre professeur particulier, consultez son emploi du temps et réservez un cours d'une heure, à domicile ou en visio.";
 
 export const metadata: Metadata = {
-  title: CLIENTS_TITLE,
+  title: { absolute: `${CLIENTS_TITLE} | ${SITE_NAME}` },
   description: CLIENTS_DESCRIPTION,
   alternates: { canonical: "/clients" },
   ...socialMetadata({
@@ -53,6 +53,7 @@ export default async function ClientHomePage() {
   return (
     <div className="home">
       {teachers.length > 0 ? <JsonLd data={teacherListJsonLd(origin, teachers)} /> : null}
+      <JsonLd data={faqJsonLd()} />
       <section className="hero">
         <div className="container hero-grid">
           <div className="hero-copy">
@@ -61,11 +62,11 @@ export default async function ClientHomePage() {
               Cours Toulousains · Cours particuliers à Toulouse
             </p>
             <h1>
-              Le bon prof, <em>tout près</em> de chez vous.
+              Cours particuliers à Toulouse, <em>pas chers</em> et tout près de chez vous.
             </h1>
             <p className="hero-lead">
-              Choisissez votre professeur, découvrez ses créneaux et réservez un cours d&apos;une heure. Simple, local,{" "}
-              {PRICE_LABEL} tout compris.
+              Cours particuliers pas cher à Toulouse : choisissez votre professeur, découvrez ses créneaux et réservez
+              un cours d&apos;une heure. Simple, local, {PRICE_LABEL} tout compris, sans abonnement.
             </p>
             <div className="hero-actions">
               <Link href="#professeurs" className="btn btn-primary btn-lg">
@@ -236,6 +237,31 @@ export default async function ClientHomePage() {
                 </li>
               </ul>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section faq-section" id="faq">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <p className="eyebrow">Questions fréquentes</p>
+              <h2>
+                Cours particuliers pas cher : <em>vos questions.</em>
+              </h2>
+            </div>
+            <p className="section-lead">
+              Le tarif, les matières, les niveaux et la réservation : tout ce qu&apos;il faut savoir avant de réserver
+              un cours particulier à Toulouse.
+            </p>
+          </div>
+          <div className="faq-grid">
+            {SEO_FAQS.map((faq) => (
+              <details className="faq-item" key={faq.question}>
+                <summary>{faq.question}</summary>
+                <p>{faq.answer}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>

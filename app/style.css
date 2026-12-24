@@ -446,6 +446,86 @@ h2 {
   font-weight: 700;
 }
 
+/* ============ Questions fréquentes ============ */
+.faq-section {
+  padding-top: 72px;
+}
+
+.faq-grid {
+  display: grid;
+  gap: 14px;
+  max-width: 900px;
+}
+
+.faq-item {
+  padding: 0 24px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 14px 34px -28px rgba(36, 28, 43, 0.35);
+}
+
+.faq-item summary {
+  padding: 20px 0;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: "+";
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--terra-deep);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.faq-item[open] summary::after {
+  content: "−";
+  transform: rotate(180deg);
+  background: var(--terra);
+  color: #fff;
+}
+
+.faq-item p {
+  padding: 0 44px 20px 0;
+  font-size: 0.94rem;
+  line-height: 1.75;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 640px) {
+  .faq-item {
+    padding: 0 18px;
+  }
+
+  .faq-item summary {
+    font-size: 0.95rem;
+  }
+
+  .faq-item p {
+    padding-right: 0;
+  }
+}
+
 /* ============ Accueil client : appel final ============ */
 .final-card {
   padding: 56px 58px;

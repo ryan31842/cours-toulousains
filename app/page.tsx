@@ -14,9 +14,9 @@ import { getCurrentUser } from "@/lib/auth";
 import { PRICE_LABEL } from "@/lib/constants";
 import { socialMetadata } from "@/lib/seo";
 
-const HOME_TITLE = "Cours Toulousains — Cours particuliers à Toulouse, 25 € l'heure";
+const HOME_TITLE = "Cours particuliers pas cher à Toulouse, 25 € l'heure | Cours Toulousains";
 const HOME_DESCRIPTION =
-  "Cours Toulousains à Toulouse : choisissez votre professeur particulier, consultez ses créneaux et réservez un cours d'une heure pour 25 €. Les professeurs créent leur fiche et reçoivent leurs premiers élèves.";
+  "Cours particuliers pas cher à Toulouse : 25 € l'heure tout compris, à domicile ou en visio. Choisissez votre professeur particulier, consultez ses créneaux et réservez un cours d'une heure, sans abonnement.";
 
 export const metadata: Metadata = {
   title: { absolute: HOME_TITLE },
@@ -40,11 +40,12 @@ export default async function RoleChoicePage() {
               Cours Toulousains · Toulouse
             </p>
             <h1>
-              Vous êtes <em>client</em> ou <em>prof</em> ?
+              Cours particuliers à Toulouse, <em>pas chers.</em>
             </h1>
             <p className="role-lead">
-              Choisissez votre espace. Côté client, vous trouvez le bon professeur en quelques clics. Côté prof, vous
-              créez votre fiche et recevez vos premiers élèves.
+              Vous êtes client ou prof ? Côté client, trouvez le bon professeur particulier à Toulouse et réservez un
+              cours d&apos;une heure pour {PRICE_LABEL}, à domicile ou en visio. Côté prof, créez votre fiche et recevez
+              vos premiers élèves.
             </p>
             {user ? (
               <div className="role-connected">
@@ -164,6 +165,34 @@ export default async function RoleChoicePage() {
             Vous êtes professeur et avez déjà un compte ?{" "}
             <Link href="/prof/connexion">Se connecter à l&apos;espace prof</Link>
           </p>
+
+          <section className="role-seo" aria-labelledby="cours-particuliers-toulouse">
+            <div className="role-seo-card">
+              <p className="eyebrow">Cours particuliers à Toulouse</p>
+              <h2 id="cours-particuliers-toulouse">
+                Cours particuliers pas cher à Toulouse : <em>{PRICE_LABEL} l&apos;heure</em>
+              </h2>
+              <p>
+                Cours Toulousains propose des cours particuliers pas chers aux familles toulousaines : un cours
+                d&apos;une heure en tête-à-tête coûte {PRICE_LABEL} tout compris, sans abonnement ni frais de dossier.
+                Chaque professeur est vérifié par notre équipe avant d&apos;être proposé aux parents.
+              </p>
+              <p>
+                Les cours ont lieu à domicile à Toulouse ou en visio, selon le professeur choisi. Les élèves du
+                primaire, du collège et du lycée peuvent prendre des cours de mathématiques, de physique-chimie, de
+                français, d&apos;anglais, de SVT, d&apos;histoire-géographie ou d&apos;aide aux devoirs.
+              </p>
+              <div className="role-seo-actions">
+                <Link href="/clients#professeurs" className="btn btn-primary">
+                  Voir les professeurs
+                  <ArrowRight size={17} />
+                </Link>
+                <Link href="/clients#tarif" className="btn btn-ghost">
+                  Découvrir le tarif de {PRICE_LABEL}
+                </Link>
+              </div>
+            </div>
+          </section>
         </div>
         <div className="role-ticker">
           <SubjectTicker />
