@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const SUBJECTS = [
   "Mathématiques",
   "Physique-Chimie",
@@ -9,7 +11,7 @@ const SUBJECTS = [
   "Aide aux devoirs",
 ];
 
-/** Bandeau défilant de matières, décoratif. */
+/** Bandeau défilant de matières, décoratif. L'étoile après « Mathématiques » ouvre l'administration. */
 export default function SubjectTicker() {
   return (
     <div className="subject-ticker" aria-hidden="true">
@@ -19,7 +21,13 @@ export default function SubjectTicker() {
             {SUBJECTS.map((subject) => (
               <span className="subject-ticker-item" key={subject}>
                 {subject}
-                <span className="subject-ticker-star">✦</span>
+                {subject === "Mathématiques" ? (
+                  <Link href="/admin" className="subject-ticker-star subject-ticker-star-link" tabIndex={-1} rel="nofollow">
+                    ✦
+                  </Link>
+                ) : (
+                  <span className="subject-ticker-star">✦</span>
+                )}
               </span>
             ))}
           </div>

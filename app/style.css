@@ -158,6 +158,10 @@ h2 {
   animation: ticker-scroll 34s linear infinite;
 }
 
+.subject-ticker:hover .subject-ticker-track {
+  animation-play-state: paused;
+}
+
 .subject-ticker-group {
   display: flex;
   align-items: center;
@@ -181,6 +185,16 @@ h2 {
   color: var(--sun);
   font-style: normal;
   font-size: 0.78rem;
+}
+
+.subject-ticker-star-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  margin: -10px;
+  border-radius: 50%;
+  cursor: pointer;
 }
 
 @keyframes ticker-scroll {
@@ -1224,129 +1238,7 @@ h2 {
   justify-content: center;
 }
 
-.footer-admin {
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
-}
-
-.footer-admin-box {
-  max-width: 780px;
-}
-
-.footer-admin-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--sun);
-}
-
-.footer-admin .admin-login-error {
-  color: #ffb59f;
-}
-
-.footer-admin .admin-login-form.is-compact .admin-login-fields {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 10px;
-}
-
-.footer-admin .admin-login-field label {
-  color: rgba(255, 253, 250, 0.58);
-  font-size: 0.64rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.footer-admin .admin-login-field input {
-  padding: 8px 11px;
-  background: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.16);
-  color: #fffdfa;
-  font-size: 0.8rem;
-}
-
-.footer-admin .admin-login-field input::placeholder {
-  color: rgba(255, 253, 250, 0.35);
-}
-
-.footer-admin .admin-login-field input:focus {
-  border-color: var(--sun);
-  box-shadow: 0 0 0 3px rgba(243, 201, 105, 0.2);
-}
-
-.footer-admin .admin-login-submit {
-  padding: 8px 14px;
-  font-size: 0.76rem;
-  box-shadow: 0 3px 0 #a83f1e;
-}
-
-.footer-admin-connected {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 0.78rem;
-  color: rgba(255, 253, 250, 0.64);
-}
-
-.footer-admin-connected strong {
-  color: var(--sun);
-}
-
-.footer-admin-connected-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.footer-admin-link {
-  font-weight: 800;
-  color: #fffdfa;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.footer-admin-link:hover {
-  color: var(--sun);
-}
-
-.footer-admin-connected form {
-  display: inline-flex;
-}
-
-.footer-admin-logout {
-  padding: 6px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
-  background: transparent;
-  color: rgba(255, 253, 250, 0.78);
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-
-.footer-admin-logout:hover {
-  border-color: var(--sun);
-  color: var(--sun);
-}
-
 @media (max-width: 760px) {
-  .footer-admin .admin-login-form.is-compact .admin-login-fields {
-    grid-template-columns: 1fr;
-  }
-
-  .footer-admin .admin-login-submit {
-    width: 100%;
-  }
-
   .hero-coming-card {
     width: min(270px, 84%);
     padding: 22px 20px;
