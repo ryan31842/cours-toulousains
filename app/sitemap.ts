@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { COURS_ALL, COURS_HUB_PATH, coursPath } from "@/lib/cours";
 import { listApprovedTeachers } from "@/lib/enseignants";
 import { getSiteOrigin } from "@/lib/seo";
 
@@ -10,7 +11,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const pages: MetadataRoute.Sitemap = [
     { url: `${origin}/`, lastModified: now, changeFrequency: "weekly", priority: 1 },
+    { url: `${origin}${COURS_HUB_PATH}`, lastModified: now, changeFrequency: "weekly", priority: 0.95 },
     { url: `${origin}/clients`, lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    ...COURS_ALL.map((landing) => ({
+      url: `${origin}${coursPath(landing)}`,
+      lastModified: now,
+      changeFrequency: "monthly" as const,
+      priority: landing.kind === "matiere" ? 0.8 : 0.75,
+    })),
     { url: `${origin}/prof`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
   ];
 

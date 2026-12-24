@@ -9,7 +9,7 @@ export const SITE_TAGLINE = `Cours particuliers à Toulouse, ${PRICE_LABEL} l'he
 export const SEO_TITLE = `Cours particuliers pas cher à Toulouse, ${PRICE_LABEL} l'heure`;
 const SEO_PRICE = `${PRICE_LABEL} l'heure tout compris`;
 export const SITE_DESCRIPTION = `${SITE_NAME} : des cours particuliers pas cher à Toulouse, ${SEO_PRICE}. Choisissez votre professeur particulier, consultez son emploi du temps et réservez un cours d'une heure, à domicile ou en visio.`;
-export const HOME_DESCRIPTION = `Cours particuliers pas cher à Toulouse : ${SEO_PRICE}, à domicile ou en visio. Choisissez votre professeur particulier, consultez ses créneaux et réservez un cours d'une heure, sans abonnement.`;
+export const HOME_DESCRIPTION = `${SITE_NAME} : cours particuliers pas cher à Toulouse, ${SEO_PRICE}. Choisissez votre professeur particulier, consultez ses créneaux et réservez un cours d'une heure, à domicile ou en visio, sans abonnement.`;
 export const CLIENTS_DESCRIPTION = `Cours particuliers pas cher à Toulouse : ${SEO_PRICE}, sans abonnement. Choisissez votre professeur particulier, consultez son emploi du temps et réservez un cours d'une heure, à domicile ou en visio.`;
 
 const SCHEMA_CONTEXT = "https://schema.org";
@@ -21,14 +21,27 @@ const TOULOUSE_ADDRESS = {
   addressCountry: "FR",
 };
 const TOULOUSE_AREA = { "@type": "City", name: "Toulouse" };
+const TOULOUSE_GEO = { "@type": "GeoCoordinates", latitude: 43.6047, longitude: 1.4442 };
 const OFFER_PRICE = { price: (PRICE_CENTS / 100).toFixed(2), priceCurrency: "EUR" };
 const SERVICE_TYPE = "Cours particuliers";
+const COURS_MATIERES_NOMS = [
+  "mathématiques",
+  "physique-chimie",
+  "français",
+  "anglais",
+  "espagnol",
+  "SVT",
+  "histoire-géographie",
+  "aide aux devoirs",
+];
 export const SITE_KEYWORDS = [
   "Cours Toulousains",
+  "Cours Toulousains Toulouse",
   "cours particuliers",
   "cours particuliers Toulouse",
   "cours particuliers pas cher",
   "cours particuliers pas cher Toulouse",
+  "cours particuliers Toulouse pas cher",
   "cours particuliers pas chers",
   "cours particuliers pas chers Toulouse",
   "cours particulier pas cher Toulouse",
@@ -39,14 +52,25 @@ export const SITE_KEYWORDS = [
   "soutien scolaire pas cher",
   "cours à domicile Toulouse",
   "cours en visio",
+  "cours en visio Toulouse",
+  "cours particuliers primaire Toulouse",
+  "cours particuliers collège Toulouse",
+  "cours particuliers lycée Toulouse",
   "aide aux devoirs Toulouse",
   "cours de maths Toulouse",
+  "cours de mathématiques Toulouse",
   "cours de physique-chimie Toulouse",
+  "cours de français Toulouse",
   "cours d'anglais Toulouse",
+  "cours d'espagnol Toulouse",
+  "cours de SVT Toulouse",
+  "cours d'histoire-géographie Toulouse",
 ];
 
+export type FaqItem = { question: string; answer: string };
+
 /** Questions fréquentes affichées sur la page clients et reprises dans les données structurées. */
-export const SEO_FAQS = [
+export const SEO_FAQS: FaqItem[] = [
   {
     question: "Combien coûte un cours particulier à Toulouse ?",
     answer: `Un cours particulier d'une heure avec un professeur de ${SITE_NAME} coûte ${PRICE_LABEL} tout compris, sans abonnement ni frais de dossier.`,
@@ -132,9 +156,32 @@ export function organizationJsonLd(origin: string) {
         description: SITE_DESCRIPTION,
         email: CONTACT_EMAIL,
         address: TOULOUSE_ADDRESS,
+        geo: TOULOUSE_GEO,
         areaServed: TOULOUSE_AREA,
         slogan: SEO_TITLE,
-        knowsAbout: ["Cours particuliers", "Soutien scolaire", "Aide aux devoirs", "Mathématiques", "Physique-Chimie"],
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "service client",
+          email: CONTACT_EMAIL,
+          availableLanguage: "French",
+        },
+        knowsAbout: [
+          "Cours particuliers",
+          "Soutien scolaire",
+          "Aide aux devoirs",
+          "Mathématiques",
+          "Physique-chimie",
+          "Français",
+          "Anglais",
+          "Espagnol",
+          "SVT",
+          "Histoire-géographie",
+          "Primaire",
+          "Collège",
+          "Lycée",
+          "Cours à domicile",
+          "Cours en visio",
+        ],
         priceRange: PRICE_LABEL,
         currenciesAccepted: "EUR",
         makesOffer: {
@@ -147,6 +194,21 @@ export function organizationJsonLd(origin: string) {
             provider: { "@id": orgId },
             areaServed: TOULOUSE_AREA,
           },
+        },
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Cours particuliers à Toulouse",
+          itemListElement: COURS_MATIERES_NOMS.map((matiere) => ({
+            "@type": "Offer",
+            ...OFFER_PRICE,
+            itemOffered: {
+              "@type": "Service",
+              name: `Cours particuliers de ${matiere} à Toulouse`,
+              serviceType: SERVICE_TYPE,
+              provider: { "@id": orgId },
+              areaServed: TOULOUSE_AREA,
+            },
+          })),
         },
       },
       {
@@ -163,11 +225,11 @@ export function organizationJsonLd(origin: string) {
 }
 
 /** Questions fréquentes, pour aider Google à comprendre l'offre et le tarif. */
-export function faqJsonLd() {
+export function faqJsonLd(faqs: readonly FaqItem[] = SEO_FAQS) {
   return {
     "@context": SCHEMA_CONTEXT,
     "@type": "FAQPage",
-    mainEntity: SEO_FAQS.map((faq) => ({
+    mainEntity: faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
       acceptedAnswer: {
@@ -175,6 +237,54 @@ export function faqJsonLd() {
         text: faq.answer,
       },
     })),
+  };
+}
+
+/** Fil d'Ariane d'une page (accueil, cours particuliers, page courante). */
+export function breadcrumbJsonLd(origin: string, items: readonly { name: string; path: string }[]) {
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: `${origin}${item.path}`,
+    })),
+  };
+}
+
+/** Cours particulier d'une matière ou d'un niveau, pour les pages « Cours particuliers ». */
+export function courseJsonLd(
+  origin: string,
+  input: { name: string; description: string; path: string; educationalLevel?: string },
+) {
+  const url = `${origin}${input.path}`;
+  return {
+    "@context": SCHEMA_CONTEXT,
+    "@type": "Course",
+    name: input.name,
+    description: input.description,
+    inLanguage: "fr-FR",
+    url,
+    ...(input.educationalLevel ? { educationalLevel: input.educationalLevel } : {}),
+    provider: {
+      "@type": "EducationalOrganization",
+      "@id": `${origin}/#organisation`,
+      name: SITE_NAME,
+      url: `${origin}/`,
+    },
+    offers: {
+      "@type": "Offer",
+      ...OFFER_PRICE,
+      category: SERVICE_TYPE,
+      availability: "https://schema.org/InStock",
+      url,
+    },
+    hasCourseInstance: [
+      { "@type": "CourseInstance", courseMode: "Onsite", courseWorkload: "PT1H" },
+      { "@type": "CourseInstance", courseMode: "Online", courseWorkload: "PT1H" },
+    ],
   };
 }
 

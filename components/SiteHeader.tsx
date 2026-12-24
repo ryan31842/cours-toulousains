@@ -22,8 +22,11 @@ export default async function SiteHeader() {
         </Link>
 
         <nav className="header-nav" aria-label="Navigation principale">
+          <Link href="/cours-particuliers">Cours particuliers</Link>
           <Link href="/clients#professeurs">Nos professeurs</Link>
-          <Link href="/clients#fonctionnement">Comment ça marche</Link>
+          <Link href="/clients#fonctionnement" className="header-nav-how">
+            Comment ça marche
+          </Link>
           {isTeacher ? (
             <Link href="/prof/espace" className="header-nav-prof">
               Espace prof

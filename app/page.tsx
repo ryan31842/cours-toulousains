@@ -12,9 +12,10 @@ import {
 import SubjectTicker from "@/components/SubjectTicker";
 import { getCurrentUser } from "@/lib/auth";
 import { PRICE_LABEL } from "@/lib/constants";
-import { HOME_DESCRIPTION, SEO_TITLE, SITE_NAME, socialMetadata } from "@/lib/seo";
+import { COURS_ALL, coursPath } from "@/lib/cours";
+import { HOME_DESCRIPTION, SITE_NAME, socialMetadata } from "@/lib/seo";
 
-const PAGE_TITLE = `${SEO_TITLE} | ${SITE_NAME}`;
+const PAGE_TITLE = `${SITE_NAME} — Cours particuliers à Toulouse, ${PRICE_LABEL} l'heure`;
 
 export const metadata: Metadata = {
   title: { absolute: PAGE_TITLE },
@@ -180,6 +181,23 @@ export default async function RoleChoicePage() {
                 primaire, du collège et du lycée peuvent prendre des cours de mathématiques, de physique-chimie, de
                 français, d&apos;anglais, de SVT, d&apos;histoire-géographie ou d&apos;aide aux devoirs.
               </p>
+              <div className="role-cours-links">
+                <h3>Cours particuliers par matière et par niveau</h3>
+                <ul className="cours-chip-list">
+                  <li>
+                    <Link href="/cours-particuliers" className="cours-chip is-strong">
+                      Tous les cours particuliers
+                    </Link>
+                  </li>
+                  {COURS_ALL.map((landing) => (
+                    <li key={landing.slug}>
+                      <Link href={coursPath(landing)} className="cours-chip">
+                        {landing.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
               <div className="role-seo-actions">
                 <Link href="/clients#professeurs" className="btn btn-primary">
                   Voir les professeurs

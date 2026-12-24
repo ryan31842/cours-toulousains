@@ -6,6 +6,7 @@ import SubjectTicker from "@/components/SubjectTicker";
 import TeacherCard from "@/components/TeacherCard";
 import { ArrowRight, CalendarIcon, Check, CreditCard, GraduationCap, Sparkles } from "@/components/Icons";
 import { PRICE_LABEL } from "@/lib/constants";
+import { COURS_ALL, coursPath } from "@/lib/cours";
 import { listApprovedTeachers } from "@/lib/enseignants";
 import { CLIENTS_DESCRIPTION, SEO_FAQS, SEO_TITLE, SITE_NAME, faqJsonLd, socialMetadata, teacherListJsonLd } from "@/lib/seo";
 import { getRequestOrigin } from "@/lib/site";
@@ -256,6 +257,23 @@ export default async function ClientHomePage() {
                 <p>{faq.answer}</p>
               </details>
             ))}
+          </div>
+          <div className="cours-inline-links">
+            <h3>Cours particuliers par matière et par niveau</h3>
+            <ul className="cours-chip-list">
+              <li>
+                <Link href="/cours-particuliers" className="cours-chip is-strong">
+                  Tous les cours particuliers à Toulouse
+                </Link>
+              </li>
+              {COURS_ALL.map((landing) => (
+                <li key={landing.slug}>
+                  <Link href={coursPath(landing)} className="cours-chip">
+                    {landing.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>

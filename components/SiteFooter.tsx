@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CONTACT_EMAIL } from "@/lib/constants";
+import { COURS_ALL, coursPath } from "@/lib/cours";
 import { Mail } from "./Icons";
 
 export default function SiteFooter() {
@@ -70,6 +71,16 @@ export default function SiteFooter() {
             </ul>
           </div>
         </div>
+
+        <nav className="footer-cours" aria-label="Cours particuliers par matière et par niveau">
+          <strong>Cours particuliers</strong>
+          <Link href="/cours-particuliers">Toutes les matières</Link>
+          {COURS_ALL.map((landing) => (
+            <Link key={landing.slug} href={coursPath(landing)}>
+              {landing.name}
+            </Link>
+          ))}
+        </nav>
 
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Cours Toulousains · Cours particuliers à Toulouse</span>

@@ -1,4 +1,4 @@
-export default function Loading() {
+export default function RouteLoading() {
   return (
     <div className="route-loading" role="status" aria-label="Chargement en cours">
       <div className="route-loading-inner" aria-hidden="true">
