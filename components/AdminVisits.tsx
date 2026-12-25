@@ -16,11 +16,20 @@ const VISIT_DATE_FORMAT = new Intl.DateTimeFormat("fr-FR", {
 
 const KIND_LABELS: Record<string, string> = {
   search: "Moteur de recherche",
-  ia: "Assistant IA",
+  ia: "IA",
   site: "Site externe",
   campaign: "Campagne",
   direct: "Accès direct",
 };
+
+/** Texte complet et explicite : type de provenance puis nom (ex. « Moteur de recherche : Google »). */
+function sourceDetail(source: string, kind: string): string {
+  const key = kindKey(kind);
+  if (key === "campaign") return source.startsWith("Campagne") ? source : `Campagne : ${source}`;
+  if (key === "direct") return source === "Accès direct" ? source : `Accès direct : ${source}`;
+  const label = KIND_LABELS[key];
+  return source === label ? source : `${label} : ${source}`;
+}
 
 let regionNames: Intl.DisplayNames | null = null;
 try {
@@ -252,7 +261,9 @@ export default function AdminVisits({ stats, days, details }: AdminVisitsProps) 
                   <span className="admin-source-name">
                     <i className={`admin-source-dot is-${kind}`} aria-hidden="true" />
                     <span>{item.source}</span>
-                    {kind !== "direct" ? <small>{KIND_LABELS[kind]}</small> : null}
+                    {kind === "search" || kind === "ia" || kind === "site" ? (
+                      <small>{KIND_LABELS[kind]}</small>
+                    ) : null}
                   </span>
                   <span className="admin-source-bar" aria-hidden="true">
                     <i
@@ -273,8 +284,8 @@ export default function AdminVisits({ stats, days, details }: AdminVisitsProps) 
           <div>
             <h2>Dernières visites</h2>
             <p className="admin-site-group-lead">
-              Chaque page vue sur la période, de la plus récente à la plus ancienne : moteur de recherche ou site
-              d&apos;origine, adresse IP, ville estimée par Vercel et appareil.
+              Chaque page vue sur la période, de la plus récente à la plus ancienne : moteur de recherche, IA (ChatGPT,
+              Gemini…), site d&apos;origine ou accès direct, adresse IP, ville estimée par Vercel et appareil.
             </p>
           </div>
         </div>
@@ -290,7 +301,7 @@ export default function AdminVisits({ stats, days, details }: AdminVisitsProps) 
               <thead>
                 <tr>
                   <th scope="col">Date</th>
-                  <th scope="col">Moteur / provenance</th>
+                  <th scope="col">Moteur, IA ou provenance</th>
                   <th scope="col">Adresse IP</th>
                   <th scope="col">Ville</th>
                   <th scope="col">Page</th>
@@ -303,8 +314,10 @@ export default function AdminVisits({ stats, days, details }: AdminVisitsProps) 
                   return (
                     <tr key={visit.id}>
                       <td data-label="Date">{formatVisitDate(visit.createdAt)}</td>
-                      <td data-label="Moteur / provenance">
-                        <span className={`admin-visit-badge is-${kind}`}>{visit.source}</span>
+                      <td data-label="Moteur, IA ou provenance">
+                        <span className={`admin-visit-badge is-${kind}`}>
+                          {sourceDetail(visit.source, visit.sourceKind)}
+                        </span>
                       </td>
                       <td data-label="Adresse IP">
                         <code className="admin-log-ip">{visit.ip ?? "—"}</code>
