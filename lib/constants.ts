@@ -1,7 +1,7 @@
-export const PRICE_CENTS = 2500;
-export const PRICE_LABEL = "25\u00a0€";
-export const TEACHER_PAY_CENTS = 1300;
-export const TEACHER_PAY_LABEL = "13\u00a0€";
+export const PRICE_CENTS = 2000;
+export const PRICE_LABEL = "20\u00a0€";
+export const TEACHER_PAY_CENTS = 1500;
+export const TEACHER_PAY_LABEL = "15\u00a0€";
 export const COURSE_DURATION_MINUTES = 60;
 export const CONTACT_EMAIL = "bonjour@courstoulousains.fr";
 

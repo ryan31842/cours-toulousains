@@ -8,8 +8,7 @@ import { TEACHER_PAY_LABEL } from "@/lib/constants";
 import { SITE_NAME, socialMetadata } from "@/lib/seo";
 
 const PROF_TITLE = "Devenir professeur particulier à Toulouse";
-const PROF_DESCRIPTION =
-  "Créez votre fiche de professeur particulier à Toulouse : CV, photo, emploi du temps, professions, email et notifications de nouveaux clients. Rémunération : 13 € par heure enseignée.";
+const PROF_DESCRIPTION = `Créez votre fiche de professeur particulier à Toulouse : CV, photo, emploi du temps, professions, email et notifications de nouveaux clients. Rémunération : ${TEACHER_PAY_LABEL} par heure enseignée.`;
 
 export const metadata: Metadata = {
   title: PROF_TITLE,

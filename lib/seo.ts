@@ -45,7 +45,7 @@ export const SITE_KEYWORDS = [
   "cours particuliers pas chers",
   "cours particuliers pas chers Toulouse",
   "cours particulier pas cher Toulouse",
-  "cours particulier Toulouse 25 euros",
+  `cours particulier Toulouse ${PRICE_CENTS / 100} euros`,
   "professeur particulier Toulouse",
   "professeur particulier pas cher Toulouse",
   "soutien scolaire Toulouse",
