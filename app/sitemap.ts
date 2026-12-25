@@ -21,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: landing.kind === "matiere" ? 0.8 : 0.75,
     })),
     { url: `${origin}/prof`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${origin}/conditions-generales`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   const teachers: MetadataRoute.Sitemap = (await listApprovedTeachers()).map((teacher) => ({

@@ -83,7 +83,12 @@ export default async function SiteFooter() {
         </nav>
 
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Cours Toulousains · Cours particuliers à Toulouse</span>
+          <span>
+            © {new Date().getFullYear()} Cours Toulousains · Cours particuliers à Toulouse ·{" "}
+            <Link href="/conditions-generales" className="footer-legal">
+              Conditions générales
+            </Link>
+          </span>
           <span>{texts.footerTagline}</span>
         </div>
       </div>

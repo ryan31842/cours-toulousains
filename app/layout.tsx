@@ -7,6 +7,7 @@ import "./onboarding.css";
 import "./prof-space.css";
 import "./style.css";
 import "./cours.css";
+import "./legal.css";
 import JsonLd from "@/components/JsonLd";
 import NavigationProgress from "@/components/NavigationProgress";
 import SiteFooter from "@/components/SiteFooter";
