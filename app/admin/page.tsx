@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import AdminPayments from "@/components/AdminPayments";
 import AdminSiteEditor from "@/components/AdminSiteEditor";
 import AdminTeacherActions from "@/components/AdminTeacherActions";
 import AdminVisits from "@/components/AdminVisits";
 import TeacherImage from "@/components/TeacherImage";
 import { ArrowUpRight, FileText, GraduationCap, Mail, UserRound } from "@/components/Icons";
 import { isAdminAuthenticated } from "@/lib/admin";
+import { getAdminPayments } from "@/lib/bookings";
 import { getSiteContent } from "@/lib/content";
 import { listTeacherAccountsForAdmin, parseScheduleJson, rowToTeacher } from "@/lib/enseignants";
 import { formatHourLabel, weekDayLabel } from "@/lib/teacherOptions";
@@ -15,7 +17,7 @@ import { getVisitStats } from "@/lib/visits";
 export const metadata: Metadata = {
   title: "Administration",
   description:
-    "Valider les professeurs, modifier les textes, ajouter des éléments et suivre les visites du site Cours Toulousains.",
+    "Valider les professeurs, suivre les paiements et les visites, modifier les textes et ajouter des éléments sur le site Cours Toulousains.",
   robots: { index: false, follow: false },
 };
 
@@ -30,14 +32,22 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
 
   const params = searchParams ? await searchParams : {};
   const requestedTab = Array.isArray(params.onglet) ? params.onglet[0] : params.onglet;
-  const tab = requestedTab === "site" ? "site" : requestedTab === "visites" ? "visites" : "professeurs";
+  const tab =
+    requestedTab === "site"
+      ? "site"
+      : requestedTab === "visites"
+        ? "visites"
+        : requestedTab === "paiements"
+          ? "paiements"
+          : "professeurs";
   const requestedDays = Array.isArray(params.jours) ? params.jours[0] : params.jours;
   const visitDays = requestedDays === "7" ? 7 : requestedDays === "30" ? 30 : 14;
 
-  const [accounts, siteContent, visitStats] = await Promise.all([
+  const [accounts, siteContent, visitStats, paymentsData] = await Promise.all([
     listTeacherAccountsForAdmin(),
     tab === "site" ? getSiteContent() : Promise.resolve(null),
     tab === "visites" ? getVisitStats(30) : Promise.resolve(null),
+    tab === "paiements" ? getAdminPayments() : Promise.resolve(null),
   ]);
   const pendingCount = accounts.filter((account) => !account.approved).length;
   const approvedCount = accounts.length - pendingCount;
@@ -52,8 +62,8 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               Gérer le <em>site.</em>
             </h1>
             <p className="admin-lead">
-              Validez les professeurs, modifiez les textes de l&apos;interface, ajoutez des éléments ou suivez le
-              nombre de visiteurs du site.
+              Validez les professeurs, suivez les paiements et les visiteurs, modifiez les textes de
+              l&apos;interface ou ajoutez des éléments.
             </p>
           </div>
           <form action="/api/admin/deconnexion" method="post">
@@ -67,6 +77,13 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           <Link href="/admin" className={`admin-tab${tab === "professeurs" ? " is-active" : ""}`} aria-current={tab === "professeurs" ? "page" : undefined}>
             Professeurs
             {pendingCount > 0 ? <span className="admin-tab-count">{pendingCount}</span> : null}
+          </Link>
+          <Link
+            href="/admin?onglet=paiements"
+            className={`admin-tab${tab === "paiements" ? " is-active" : ""}`}
+            aria-current={tab === "paiements" ? "page" : undefined}
+          >
+            Paiements
           </Link>
           <Link href="/admin?onglet=site" className={`admin-tab${tab === "site" ? " is-active" : ""}`} aria-current={tab === "site" ? "page" : undefined}>
             Site
@@ -205,6 +222,8 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               </div>
             )}
           </>
+        ) : tab === "paiements" && paymentsData ? (
+          <AdminPayments payments={paymentsData.payments} summary={paymentsData.summary} />
         ) : tab === "site" && siteContent ? (
           <AdminSiteEditor initialTexts={siteContent.texts} initialBlocks={siteContent.blocks} />
         ) : visitStats ? (

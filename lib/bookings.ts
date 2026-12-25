@@ -1,7 +1,9 @@
 import crypto from "node:crypto";
 import { PRICE_CENTS } from "./constants";
 import { dbAll, dbGet, dbRun, isConstraintError } from "./db";
+import { sendBookingPaidEmails } from "./emails";
 import { notifyTeacherOnBooking } from "./enseignants";
+import { PARIS_TZ, getParisOffsetMs } from "./time";
 
 export type BookingStatus = "pending" | "confirmed" | "cancelled" | "expired";
 
@@ -99,6 +101,83 @@ export async function confirmBooking(id: string, provider: string, paymentRef: s
     } catch (error) {
       console.error("Notification prof error:", error);
     }
+    try {
+      await sendBookingPaidEmails(confirmed);
+    } catch (error) {
+      console.error("Envoi des e-mails de paiement impossible :", error);
+    }
   }
   return confirmed ?? null;
+}
+
+export type AdminPayment = {
+  id: string;
+  paid_at: string | null;
+  start_at: string;
+  amount_cents: number;
+  payment_provider: string | null;
+  payment_ref: string | null;
+  parent_first_name: string | null;
+  parent_last_name: string | null;
+  parent_email: string | null;
+  teacher_first_name: string | null;
+  teacher_last_name: string | null;
+  teacher_subject: string | null;
+};
+
+export type AdminPaymentsSummary = {
+  paidCount: number;
+  totalCents: number;
+  monthCount: number;
+  monthCents: number;
+};
+
+/** Début du mois en cours à Paris, en ISO UTC. */
+function parisMonthStartISO(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: PARIS_TZ,
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(now);
+  const year = Number(parts.find((part) => part.type === "year")?.value ?? "1970");
+  const month = Number(parts.find((part) => part.type === "month")?.value ?? "1");
+  const firstOfMonthUTC = Date.UTC(year, month - 1, 1, 0, 0, 0);
+  const offsetMs = getParisOffsetMs(new Date(firstOfMonthUTC));
+  return new Date(firstOfMonthUTC - offsetMs).toISOString();
+}
+
+type PaymentTotalsRow = { paid_count: number | bigint; total_cents: number | bigint | null };
+
+/** Paiements confirmés et totaux encaissés (hors paiements de démonstration), pour l'administration. */
+export async function getAdminPayments(): Promise<{ payments: AdminPayment[]; summary: AdminPaymentsSummary }> {
+  const monthStart = parisMonthStartISO();
+  const [payments, totals, monthTotals] = await Promise.all([
+    dbAll<AdminPayment>(
+      `SELECT b.id, b.paid_at, b.start_at, b.amount_cents, b.payment_provider, b.payment_ref,
+              u.first_name AS parent_first_name, u.last_name AS parent_last_name, u.email AS parent_email,
+              t.first_name AS teacher_first_name, t.last_name AS teacher_last_name, t.subject AS teacher_subject
+       FROM bookings b
+       LEFT JOIN users u ON u.id = b.user_id
+       LEFT JOIN teacher_accounts t ON ('prof-' || t.id) = b.teacher_id
+       WHERE b.status = 'confirmed'
+       ORDER BY COALESCE(b.paid_at, b.created_at) DESC
+       LIMIT 200`,
+    ),
+    dbGet<PaymentTotalsRow>(
+      "SELECT COUNT(*) AS paid_count, COALESCE(SUM(amount_cents), 0) AS total_cents FROM bookings WHERE status = 'confirmed' AND payment_provider = 'stripe'",
+    ),
+    dbGet<PaymentTotalsRow>(
+      "SELECT COUNT(*) AS paid_count, COALESCE(SUM(amount_cents), 0) AS total_cents FROM bookings WHERE status = 'confirmed' AND payment_provider = 'stripe' AND paid_at >= ?",
+      [monthStart],
+    ),
+  ]);
+  return {
+    payments,
+    summary: {
+      paidCount: Number(totals?.paid_count ?? 0),
+      totalCents: Number(totals?.total_cents ?? 0),
+      monthCount: Number(monthTotals?.paid_count ?? 0),
+      monthCents: Number(monthTotals?.total_cents ?? 0),
+    },
+  };
 }

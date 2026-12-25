@@ -160,8 +160,8 @@ export default function PolitiqueDeConfidentialitePage() {
                   notification de réservation.
                 </li>
                 <li>
-                  <strong>Nos prestataires techniques :</strong> Vercel (hébergement), Turso (base de données) et
-                  Stripe (paiement), chacun pour ce qui le concerne.
+                  <strong>Nos prestataires techniques :</strong> Vercel (hébergement), Turso (base de données),
+                  Stripe (paiement) et Brevo (envoi des e-mails), chacun pour ce qui le concerne.
                 </li>
               </ul>
               <p>Nous ne vendons ni ne louons vos données. Nous n&apos;envoyons aucune publicité.</p>
@@ -175,6 +175,11 @@ export default function PolitiqueDeConfidentialitePage() {
                 Le paiement est traité par Stripe. Les données de votre carte bancaire sont saisies sur la page
                 sécurisée de Stripe : {SITE_NAME} ne les reçoit pas et ne les conserve pas. Stripe reçoit votre
                 adresse e-mail et le montant du cours.
+              </p>
+              <p>
+                Les e-mails de confirmation et l&apos;alerte de nouveau paiement sont envoyés par Brevo, notre
+                prestataire d&apos;envoi d&apos;e-mails. Brevo reçoit le nom et l&apos;adresse e-mail du destinataire,
+                ainsi que le contenu du message.
               </p>
               <p>
                 Le site est hébergé par Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, États-Unis). La base
