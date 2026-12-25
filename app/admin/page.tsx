@@ -3,23 +3,26 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import AdminSiteEditor from "@/components/AdminSiteEditor";
 import AdminTeacherActions from "@/components/AdminTeacherActions";
+import AdminVisits from "@/components/AdminVisits";
 import TeacherImage from "@/components/TeacherImage";
 import { ArrowUpRight, FileText, GraduationCap, Mail, UserRound } from "@/components/Icons";
 import { isAdminAuthenticated } from "@/lib/admin";
 import { getSiteContent } from "@/lib/content";
 import { listTeacherAccountsForAdmin, parseScheduleJson, rowToTeacher } from "@/lib/enseignants";
 import { formatHourLabel, weekDayLabel } from "@/lib/teacherOptions";
+import { getVisitStats } from "@/lib/visits";
 
 export const metadata: Metadata = {
   title: "Administration",
-  description: "Valider les professeurs, modifier les textes et ajouter des éléments sur le site Cours Toulousains.",
+  description:
+    "Valider les professeurs, modifier les textes, ajouter des éléments et suivre les visites du site Cours Toulousains.",
   robots: { index: false, follow: false },
 };
 
 export const dynamic = "force-dynamic";
 
 type AdminPageProps = {
-  searchParams?: Promise<{ onglet?: string | string[] }>;
+  searchParams?: Promise<{ onglet?: string | string[]; jours?: string | string[] }>;
 };
 
 export default async function AdminPage({ searchParams }: AdminPageProps) {
@@ -27,11 +30,14 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
 
   const params = searchParams ? await searchParams : {};
   const requestedTab = Array.isArray(params.onglet) ? params.onglet[0] : params.onglet;
-  const tab = requestedTab === "site" ? "site" : "professeurs";
+  const tab = requestedTab === "site" ? "site" : requestedTab === "visites" ? "visites" : "professeurs";
+  const requestedDays = Array.isArray(params.jours) ? params.jours[0] : params.jours;
+  const visitDays = requestedDays === "7" ? 7 : requestedDays === "30" ? 30 : 14;
 
-  const [accounts, siteContent] = await Promise.all([
+  const [accounts, siteContent, visitStats] = await Promise.all([
     listTeacherAccountsForAdmin(),
     tab === "site" ? getSiteContent() : Promise.resolve(null),
+    tab === "visites" ? getVisitStats(30) : Promise.resolve(null),
   ]);
   const pendingCount = accounts.filter((account) => !account.approved).length;
   const approvedCount = accounts.length - pendingCount;
@@ -46,8 +52,8 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               Gérer le <em>site.</em>
             </h1>
             <p className="admin-lead">
-              Validez les professeurs, modifiez les textes de l&apos;interface ou ajoutez des éléments sur l&apos;accueil
-              et la page clients.
+              Validez les professeurs, modifiez les textes de l&apos;interface, ajoutez des éléments ou suivez le
+              nombre de visiteurs du site.
             </p>
           </div>
           <form action="/api/admin/deconnexion" method="post">
@@ -64,6 +70,13 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           </Link>
           <Link href="/admin?onglet=site" className={`admin-tab${tab === "site" ? " is-active" : ""}`} aria-current={tab === "site" ? "page" : undefined}>
             Site
+          </Link>
+          <Link
+            href="/admin?onglet=visites"
+            className={`admin-tab${tab === "visites" ? " is-active" : ""}`}
+            aria-current={tab === "visites" ? "page" : undefined}
+          >
+            Visites
           </Link>
         </nav>
 
@@ -192,8 +205,10 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
               </div>
             )}
           </>
-        ) : siteContent ? (
+        ) : tab === "site" && siteContent ? (
           <AdminSiteEditor initialTexts={siteContent.texts} initialBlocks={siteContent.blocks} />
+        ) : visitStats ? (
+          <AdminVisits stats={visitStats} days={visitDays} />
         ) : null}
       </div>
     </div>

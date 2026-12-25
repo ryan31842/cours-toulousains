@@ -11,6 +11,7 @@ import JsonLd from "@/components/JsonLd";
 import NavigationProgress from "@/components/NavigationProgress";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+import VisitTracker from "@/components/VisitTracker";
 import {
   SITE_DESCRIPTION,
   SITE_KEYWORDS,
@@ -65,6 +66,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body>
         <JsonLd data={organizationJsonLd(origin)} />
         <NavigationProgress />
+        <VisitTracker />
         <SiteHeader />
         <main>{children}</main>
         <SiteFooter />
