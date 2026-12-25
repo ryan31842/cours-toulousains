@@ -137,8 +137,44 @@
   color: var(--ink-soft);
 }
 
-.legal-article p + p {
+.legal-article p + p,
+.legal-article p + .legal-list,
+.legal-article .legal-list + p {
   margin-top: 10px;
+}
+
+.legal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.legal-list li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.legal-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.72em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--terra);
+}
+
+.legal-list strong {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.legal-article .legal-list a {
+  font-weight: 700;
 }
 
 .legal-article a {

@@ -87,6 +87,9 @@ export default async function SiteFooter() {
             © {new Date().getFullYear()} Cours Toulousains · Cours particuliers à Toulouse ·{" "}
             <Link href="/conditions-generales" className="footer-legal">
               Conditions générales
+            </Link>{" · "}
+            <Link href="/politique-de-confidentialite" className="footer-legal">
+              Politique de confidentialité
             </Link>
           </span>
           <span>{texts.footerTagline}</span>

@@ -22,6 +22,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     { url: `${origin}/prof`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
     { url: `${origin}/conditions-generales`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
+    { url: `${origin}/politique-de-confidentialite`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 
   const teachers: MetadataRoute.Sitemap = (await listApprovedTeachers()).map((teacher) => ({

@@ -233,6 +233,10 @@ export default function ConditionsGeneralesPage() {
                 anonyme est gardé dans votre navigateur. Il ne sert à aucune publicité.
               </p>
               <p>Vous pouvez demander l&apos;accès, la correction ou la suppression de vos données à {contactLink}.</p>
+              <p>
+                Voir notre <Link href="/politique-de-confidentialite">politique de confidentialité</Link> pour le
+                détail des données, des durées et de vos droits.
+              </p>
             </article>
 
             <article className="legal-article" id="propriete">
