@@ -135,6 +135,12 @@ export function socialMetadata({ title, description, path, image, type = "websit
 export function organizationJsonLd(origin: string) {
   const orgId = `${origin}/#organisation`;
   const websiteId = `${origin}/#site`;
+  let hostname = "";
+  try {
+    hostname = new URL(origin).hostname.toLowerCase();
+  } catch {
+    hostname = "";
+  }
   return {
     "@context": SCHEMA_CONTEXT,
     "@graph": [
@@ -209,6 +215,8 @@ export function organizationJsonLd(origin: string) {
         "@id": websiteId,
         url: `${origin}/`,
         name: SITE_NAME,
+        // Google utilise alternateName si le nom principal n'est pas retenu (jamais « Vercel »).
+        alternateName: hostname ? [`${SITE_NAME} Toulouse`, hostname] : `${SITE_NAME} Toulouse`,
         inLanguage: "fr-FR",
         description: SITE_DESCRIPTION,
         publisher: { "@id": orgId },

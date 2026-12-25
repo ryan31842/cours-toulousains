@@ -34,6 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description: SITE_DESCRIPTION,
     applicationName: SITE_NAME,
+    appleWebApp: { capable: true, title: SITE_NAME },
     keywords: SITE_KEYWORDS,
     authors: [{ name: SITE_NAME }],
     creator: SITE_NAME,
