@@ -48,8 +48,9 @@ const ACCOUNT_COLUMNS = `id, user_id, email, slug, first_name, last_name, subjec
   CASE WHEN photo_data IS NULL THEN 0 ELSE 1 END AS has_photo`;
 
 const TEACHER_CACHE_PREFIX = "teacher:";
-// Les fiches changent rarement : réponse immédiate depuis la mémoire, rafraîchie en arrière-plan.
-const TEACHER_CACHE = { freshSeconds: 5, staleSeconds: 30 };
+// Les pages publiques sont statiques : les fiches sont relues en base à chaque rendu
+// (build ou régénération après validation). Les lectures simultanées sont mutualisées.
+const TEACHER_CACHE = { freshSeconds: 0, staleSeconds: 0 };
 
 const ACCENTS: Accent[] = ["plum", "terra", "sage", "sun"];
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

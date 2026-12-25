@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { setSession } from "./useSession";
 import {
   DEFAULT_DAY_TIMES,
   LEVEL_OPTIONS,
@@ -276,11 +277,19 @@ export default function TeacherOnboarding() {
           cvFile,
         }),
       });
-      const data = (await response.json().catch(() => ({}))) as { error?: string; redirect?: string };
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        redirect?: string;
+        user?: { firstName?: string; role?: string };
+      };
       if (!response.ok) {
         setError(data.error ?? "L'inscription n'a pas abouti. Réessayez.");
         setSubmitting(false);
         return;
+      }
+      // Met à jour l'en-tête tout de suite, sans attendre un rechargement de page.
+      if (data.user?.firstName) {
+        setSession({ firstName: data.user.firstName, role: "teacher", unreadCount: 0 });
       }
       router.push(data.redirect ?? "/prof/espace?bienvenue=1");
       router.refresh();

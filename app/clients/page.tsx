@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import Link from "next/link";
 import CustomBlocks from "@/components/CustomBlocks";
 import JsonLd from "@/components/JsonLd";
@@ -10,10 +9,21 @@ import { PRICE_LABEL } from "@/lib/constants";
 import { COURS_ALL, coursPath } from "@/lib/cours";
 import { getSiteContent } from "@/lib/content";
 import { listApprovedTeachers } from "@/lib/enseignants";
-import { CLIENTS_DESCRIPTION, SEO_FAQS, SEO_TITLE, SITE_NAME, faqJsonLd, socialMetadata, teacherListJsonLd } from "@/lib/seo";
-import { getRequestOrigin } from "@/lib/site";
+import {
+  CLIENTS_DESCRIPTION,
+  SEO_FAQS,
+  SEO_TITLE,
+  SITE_NAME,
+  faqJsonLd,
+  getSiteOrigin,
+  socialMetadata,
+  teacherListJsonLd,
+} from "@/lib/seo";
 
 const PAGE_TITLE = `${SEO_TITLE} | ${SITE_NAME}`;
+
+// Page statique, régénérée à chaque validation de professeur (et au plus tard toutes les heures).
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: { absolute: PAGE_TITLE },
@@ -44,11 +54,7 @@ const STEPS = [
 ];
 
 export default async function ClientHomePage() {
-  const [origin, content, teachers] = await Promise.all([
-    headers().then((list) => getRequestOrigin(list)),
-    getSiteContent(),
-    listApprovedTeachers(),
-  ]);
+  const [origin, content, teachers] = await Promise.all([getSiteOrigin(), getSiteContent(), listApprovedTeachers()]);
   const { texts } = content;
   const clientBlocks = content.blocks.filter((block) => block.page === "clients");
 

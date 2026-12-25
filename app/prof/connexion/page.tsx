@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import AuthForm from "@/components/AuthForm";
+import AuthSessionGate, { ParentAccountNotice } from "@/components/AuthSessionGate";
 import { ArrowRight, Bell, CalendarIcon, FileText, Sparkles } from "@/components/Icons";
-import { getCurrentUser } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Connexion professeur",
@@ -11,19 +10,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default async function ProfLoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const user = await getCurrentUser();
-  if (user?.role === "teacher") redirect("/prof/espace");
+// Page statique : un professeur déjà connecté est redirigé côté navigateur.
+export const revalidate = 3600;
 
-  const params = await searchParams;
-  const parentNotice = params.parent === "1" || (user !== null && user.role === "parent");
-
+export default function ProfLoginPage() {
   return (
     <div className="auth-page">
+      <AuthSessionGate mode="teacher" />
       <div className="container auth-container">
         <div className="auth-grid">
           <aside className="auth-aside prof-auth-aside">
@@ -58,12 +51,7 @@ export default async function ProfLoginPage({
               Retrouvez vos <em>élèves.</em>
             </h1>
             <p className="auth-lead">Connectez-vous avec votre adresse email de professeur.</p>
-            {parentNotice ? (
-              <p className="notice notice-info">
-                Vous êtes connecté(e) avec un compte parent. Utilisez vos identifiants professeur ci-dessous pour ouvrir
-                l&apos;espace prof.
-              </p>
-            ) : null}
+            <ParentAccountNotice />
             <AuthForm mode="login" nextPath="/prof/espace" hideSwitch />
             <p className="auth-switch">
               Pas encore inscrit comme prof ?{" "}

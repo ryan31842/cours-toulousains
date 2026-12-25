@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import AuthAside from "@/components/AuthAside";
 import AuthForm from "@/components/AuthForm";
-import { getCurrentUser } from "@/lib/auth";
-import { safeNextPath } from "@/lib/navigation";
+import AuthSessionGate from "@/components/AuthSessionGate";
 
 export const metadata: Metadata = {
   title: "Connexion parent",
@@ -11,18 +9,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default async function LoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
-  const params = await searchParams;
-  const nextPath = safeNextPath(params.next);
-  const user = await getCurrentUser();
-  if (user) redirect(nextPath ?? (user.role === "teacher" ? "/prof/espace" : "/mes-cours"));
+// Page statique : un visiteur déjà connecté est redirigé côté navigateur.
+export const revalidate = 3600;
 
+export default function LoginPage() {
   return (
     <div className="auth-page">
+      <AuthSessionGate />
       <div className="container auth-container">
         <div className="auth-grid">
           <AuthAside />
@@ -32,7 +25,7 @@ export default async function LoginPage({
               Content de vous <em>revoir.</em>
             </h1>
             <p className="auth-lead">Connectez-vous pour réserver un cours et retrouver vos créneaux.</p>
-            <AuthForm mode="login" nextPath={nextPath} />
+            <AuthForm mode="login" nextPath={null} />
           </div>
         </div>
       </div>

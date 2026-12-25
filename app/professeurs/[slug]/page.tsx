@@ -1,31 +1,27 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import JsonLd from "@/components/JsonLd";
 import TeacherSchedule from "@/components/TeacherSchedule";
 import TeacherImage from "@/components/TeacherImage";
-import {
-  CalendarIcon,
-  Check,
-  ChevronRight,
-  ClockIcon,
-  GraduationCap,
-  Laptop,
-  MapPin,
-} from "@/components/Icons";
-import { getCurrentUser } from "@/lib/auth";
+import { Check, ChevronRight, ClockIcon, GraduationCap, Laptop, MapPin } from "@/components/Icons";
 import { getTakenSlotIds } from "@/lib/bookings";
 import { PRICE_LABEL } from "@/lib/constants";
 import { generateSlots, type SlotView } from "@/lib/slots";
-import { findTeacherBySlug } from "@/lib/enseignants";
-import { SITE_NAME, socialMetadata, teacherJsonLd } from "@/lib/seo";
-import { getRequestOrigin } from "@/lib/site";
+import { findTeacherBySlug, listApprovedTeachers } from "@/lib/enseignants";
+import { SITE_NAME, getSiteOrigin, socialMetadata, teacherJsonLd } from "@/lib/seo";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
+
+// Fiche statique, régénérée toutes les minutes et dès qu'un créneau est réservé.
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const teachers = await listApprovedTeachers();
+  return teachers.map((teacher) => ({ slug: teacher.slug }));
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -48,22 +44,19 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function TeacherPage({ params, searchParams }: PageProps) {
+export default async function TeacherPage({ params }: PageProps) {
   const { slug } = await params;
-  const sp = await searchParams;
   const teacher = await findTeacherBySlug(slug);
   if (!teacher) notFound();
 
-  const origin = getRequestOrigin(await headers());
+  const origin = await getSiteOrigin();
   // Les créneaux en attente expirés sont déjà exclus par getTakenSlotIds : un seul aller-retour base.
-  const [user, takenIds] = await Promise.all([getCurrentUser(), getTakenSlotIds()]);
+  const takenIds = await getTakenSlotIds();
   const slots: SlotView[] = generateSlots(teacher).map((slot) => ({
     ...slot,
     available: !takenIds.has(slot.id),
   }));
 
-  const initialSlotId = typeof sp.creneau === "string" ? sp.creneau : null;
-  const paymentCancelled = sp.paiement === "annule";
   const fullName = `${teacher.firstName} ${teacher.lastName}`;
 
   return (
@@ -163,13 +156,6 @@ export default async function TeacherPage({ params, searchParams }: PageProps) {
           </p>
         </div>
 
-        {paymentCancelled ? (
-          <p className="notice notice-info">
-            <CalendarIcon size={18} />
-            Paiement annulé. Vous pouvez choisir un autre créneau ci-dessous.
-          </p>
-        ) : null}
-
         <TeacherSchedule
           teacher={{
             slug: teacher.slug,
@@ -179,8 +165,6 @@ export default async function TeacherPage({ params, searchParams }: PageProps) {
             photo: teacher.photo,
           }}
           slots={slots}
-          isLoggedIn={Boolean(user)}
-          initialSlotId={initialSlotId}
         />
       </section>
     </div>

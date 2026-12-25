@@ -3,8 +3,9 @@ import { defaultSiteContent, normalizeSiteContent, type SiteContent } from "./co
 import { dbGet, dbRun } from "./db";
 
 const SITE_CACHE_PREFIX = "site:";
-// Contenu du site : cache court, invalidé dès l'enregistrement dans l'administration.
-const SITE_CACHE = { freshSeconds: 5, staleSeconds: 30 };
+// Les pages publiques sont statiques : le contenu est relu en base à chaque rendu
+// (build ou régénération après enregistrement). Les lectures simultanées sont mutualisées.
+const SITE_CACHE = { freshSeconds: 0, staleSeconds: 0 };
 const SITE_KEY = "site";
 
 /** Textes et éléments ajoutés du site (valeurs par défaut si rien n'est enregistré). */

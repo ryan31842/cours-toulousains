@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminRequest } from "@/lib/admin";
 import { deleteTeacherAccount, setTeacherApproved } from "@/lib/enseignants";
+import { revalidatePublicPages } from "@/lib/revalidate";
 
 function parseAccountId(raw: string): number | null {
   const value = Number(raw);
@@ -31,6 +32,7 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
   if (!updated) {
     return NextResponse.json({ error: "Professeur introuvable." }, { status: 404 });
   }
+  revalidatePublicPages();
   return NextResponse.json({ ok: true, approved: body.approved });
 }
 
@@ -48,5 +50,6 @@ export async function DELETE(request: NextRequest, context: { params: Promise<{ 
   if (!deleted) {
     return NextResponse.json({ error: "Professeur introuvable." }, { status: 404 });
   }
+  revalidatePublicPages();
   return NextResponse.json({ ok: true });
 }

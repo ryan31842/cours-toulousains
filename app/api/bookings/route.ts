@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth";
 import { createPendingBooking } from "@/lib/bookings";
 import { dbRun } from "@/lib/db";
 import { createStripeCheckout, isStripeEnabled } from "@/lib/payments";
+import { revalidateTeacherPage } from "@/lib/revalidate";
 import { getRequestOrigin } from "@/lib/site";
 import { findBookableSlot } from "@/lib/slots";
 import { findApprovedTeacherById } from "@/lib/enseignants";
@@ -51,6 +52,9 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // La fiche publique du prof est statique : on la régénère pour barrer le créneau tout de suite.
+  revalidateTeacherPage(teacher.slug);
+
   if (isStripeEnabled()) {
     try {
       const checkoutUrl = await createStripeCheckout({
@@ -65,6 +69,7 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       console.error("Stripe checkout error:", error);
       await dbRun("DELETE FROM bookings WHERE id = ? AND status = 'pending'", [booking.id]);
+      revalidateTeacherPage(teacher.slug);
       return NextResponse.json(
         { error: "Le paiement n'a pas pu être ouvert. Réessayez dans un instant." },
         { status: 500 },

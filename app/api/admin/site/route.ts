@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAdminRequest } from "@/lib/admin";
 import { saveSiteContent } from "@/lib/content";
+import { revalidatePublicPages } from "@/lib/revalidate";
 
 /** Enregistre les textes et les éléments ajoutés du site. */
 export async function PUT(request: NextRequest) {
@@ -17,6 +18,7 @@ export async function PUT(request: NextRequest) {
 
   try {
     const content = await saveSiteContent(body);
+    revalidatePublicPages();
     return NextResponse.json({ ok: true, content });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Enregistrement impossible. Réessayez.";

@@ -24,7 +24,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
     status: 200,
     headers: {
       "Content-Type": photo.mime,
-      "Cache-Control": approved ? "public, max-age=300" : "private, no-store",
+      "Cache-Control": approved
+        ? "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800"
+        : "private, no-store",
     },
   });
 }

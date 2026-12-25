@@ -14,6 +14,8 @@ import {
 } from "@/lib/cours";
 import { breadcrumbJsonLd, faqJsonLd, getSiteOrigin, socialMetadata } from "@/lib/seo";
 
+export const revalidate = 3600;
+
 export const metadata: Metadata = {
   title: { absolute: COURS_HUB_TITLE },
   description: COURS_HUB_DESCRIPTION,

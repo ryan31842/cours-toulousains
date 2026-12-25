@@ -3,7 +3,8 @@ import { COURS_ALL, COURS_HUB_PATH, coursPath } from "@/lib/cours";
 import { listApprovedTeachers } from "@/lib/enseignants";
 import { getSiteOrigin } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+// Plan du site statique, régénéré après validation d'un professeur (et toutes les heures).
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const origin = await getSiteOrigin();

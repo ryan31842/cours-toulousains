@@ -10,6 +10,7 @@ import { breadcrumbJsonLd, courseJsonLd, faqJsonLd, getSiteOrigin, socialMetadat
 type PageProps = { params: Promise<{ sujet: string }> };
 
 export const dynamicParams = false;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return COURS_ALL.map((landing) => ({ sujet: landing.slug }));

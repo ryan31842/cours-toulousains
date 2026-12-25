@@ -1,10 +1,13 @@
+"use client";
+
 import Link from "next/link";
-import { getCurrentUser } from "@/lib/auth";
 import { Bell } from "./Icons";
 import LogoutButton from "./LogoutButton";
+import { setSession, useSession } from "./useSession";
 
-export default async function SiteHeader() {
-  const user = await getCurrentUser();
+export default function SiteHeader() {
+  const session = useSession();
+  const user = session ?? null;
   const isTeacher = user?.role === "teacher";
   const unread = isTeacher ? (user?.unreadCount ?? 0) : 0;
   const badge = unread > 9 ? "9+" : String(unread);
@@ -51,7 +54,7 @@ export default async function SiteHeader() {
                 </Link>
               ) : null}
               <span className="header-hello">Bonjour, {user.firstName}</span>
-              <LogoutButton />
+              <LogoutButton onLoggedOut={() => setSession(null)} />
             </>
           ) : (
             <>

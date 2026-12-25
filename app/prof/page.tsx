@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import TeacherOnboarding from "@/components/TeacherOnboarding";
+import { ParentNote, TeacherRedirect } from "@/components/ProfSessionNote";
 import { ArrowRight, Check } from "@/components/Icons";
-import { getCurrentUser } from "@/lib/auth";
 import { TEACHER_PAY_LABEL } from "@/lib/constants";
 import { SITE_NAME, socialMetadata } from "@/lib/seo";
 
 const PROF_TITLE = "Devenir professeur particulier à Toulouse";
 const PROF_DESCRIPTION = `Créez votre fiche de professeur particulier à Toulouse : CV, photo, emploi du temps, professions, email et notifications de nouveaux clients. Rémunération : ${TEACHER_PAY_LABEL} par heure enseignée.`;
+
+// Page statique (les visiteurs connectés sont redirigés côté navigateur).
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: PROF_TITLE,
@@ -21,12 +23,10 @@ export const metadata: Metadata = {
   }),
 };
 
-export default async function ProfOnboardingPage() {
-  const user = await getCurrentUser();
-  if (user?.role === "teacher") redirect("/prof/espace");
-
+export default function ProfOnboardingPage() {
   return (
     <div className="onboarding-page">
+      <TeacherRedirect />
       <div className="container onboarding-container">
         <div className="onboarding-head">
           <div className="onboarding-head-copy">
@@ -73,12 +73,7 @@ export default async function ProfOnboardingPage() {
           </div>
         </div>
 
-        {user ? (
-          <p className="notice notice-info onboarding-parent-note">
-            Vous êtes actuellement connecté(e) en tant que parent ({user.firstName}). En terminant ce parcours, votre
-            session basculera vers votre nouvel espace professeur.
-          </p>
-        ) : null}
+        <ParentNote />
 
         <TeacherOnboarding />
 

@@ -9,15 +9,18 @@ import {
   GraduationCap,
   Mail,
 } from "@/components/Icons";
+import ConnectedBanner from "@/components/ConnectedBanner";
 import CustomBlocks from "@/components/CustomBlocks";
 import SubjectTicker from "@/components/SubjectTicker";
-import { getCurrentUser } from "@/lib/auth";
 import { getSiteContent } from "@/lib/content";
 import { PRICE_LABEL } from "@/lib/constants";
 import { COURS_ALL, coursPath } from "@/lib/cours";
 import { HOME_DESCRIPTION, SITE_NAME, socialMetadata } from "@/lib/seo";
 
 const PAGE_TITLE = `${SITE_NAME} — Cours particuliers à Toulouse, ${PRICE_LABEL} l'heure`;
+
+// Page statique, régénérée à l'enregistrement dans l'administration (et au plus tard toutes les heures).
+export const revalidate = 3600;
 
 export const metadata: Metadata = {
   title: { absolute: PAGE_TITLE },
@@ -27,11 +30,9 @@ export const metadata: Metadata = {
 };
 
 export default async function RoleChoicePage() {
-  const [user, content] = await Promise.all([getCurrentUser(), getSiteContent()]);
+  const content = await getSiteContent();
   const { texts } = content;
   const homeBlocks = content.blocks.filter((block) => block.page === "home");
-  const spaceHref = user?.role === "teacher" ? "/prof/espace" : "/mes-cours";
-  const spaceLabel = user?.role === "teacher" ? "Ouvrir mon espace prof" : "Ouvrir mon espace parent";
 
   return (
     <div className="role-page">
@@ -46,17 +47,7 @@ export default async function RoleChoicePage() {
               {texts.homeTitleLead} <em>{texts.homeTitleEm}</em>
             </h1>
             <p className="role-lead">{texts.homeLead}</p>
-            {user ? (
-              <div className="role-connected">
-                <span>
-                  Vous êtes connecté(e) en tant que {user.firstName}.
-                </span>
-                <Link href={spaceHref} className="btn btn-dark btn-sm">
-                  {spaceLabel}
-                  <ArrowRight size={16} />
-                </Link>
-              </div>
-            ) : null}
+            <ConnectedBanner />
           </div>
 
           <div className="role-grid">

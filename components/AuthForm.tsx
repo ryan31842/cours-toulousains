@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { safeNextPath } from "@/lib/navigation";
+import { setSession } from "./useSession";
 
 type AuthFormProps = {
   mode: "login" | "signup";
@@ -12,8 +14,15 @@ type AuthFormProps = {
 export default function AuthForm({ mode, nextPath, hideSwitch = false }: AuthFormProps) {
   const router = useRouter();
   const isSignup = mode === "signup";
+  const [target, setTarget] = useState<string | null>(nextPath);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Sans paramètre serveur (pages statiques), la destination est lue dans l'URL côté navigateur.
+  useEffect(() => {
+    if (nextPath) return;
+    setTarget(safeNextPath(new URLSearchParams(window.location.search).get("next")));
+  }, [nextPath]);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -40,7 +49,11 @@ export default function AuthForm({ mode, nextPath, hideSwitch = false }: AuthFor
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = (await response.json().catch(() => ({}))) as { error?: string; role?: string };
+      const data = (await response.json().catch(() => ({}))) as {
+        error?: string;
+        role?: string;
+        user?: { firstName?: string; role?: string };
+      };
 
       if (!response.ok) {
         setError(data.error ?? "Une erreur est survenue. Réessayez.");
@@ -48,14 +61,23 @@ export default function AuthForm({ mode, nextPath, hideSwitch = false }: AuthFor
         return;
       }
 
+      // Met à jour l'en-tête tout de suite, sans attendre un rechargement de page.
+      if (data.user?.firstName) {
+        setSession({
+          firstName: data.user.firstName,
+          role: data.user.role === "teacher" ? "teacher" : "parent",
+          unreadCount: 0,
+        });
+      }
+
       const isTeacherAccount = data.role === "teacher";
       let destination: string;
-      if (nextPath === "/prof/espace") {
+      if (target === "/prof/espace") {
         destination = isTeacherAccount ? "/prof/espace" : "/mes-cours";
       } else if (isTeacherAccount) {
-        destination = nextPath ?? "/prof/espace";
+        destination = target ?? "/prof/espace";
       } else {
-        destination = nextPath ?? (isSignup ? "/mes-cours?bienvenue=1" : "/mes-cours");
+        destination = target ?? (isSignup ? "/mes-cours?bienvenue=1" : "/mes-cours");
       }
       router.push(destination);
       router.refresh();
@@ -143,12 +165,12 @@ export default function AuthForm({ mode, nextPath, hideSwitch = false }: AuthFor
           {isSignup ? (
             <>
               Déjà un compte ?{" "}
-              <a href={`/connexion${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ""}`}>Se connecter</a>
+              <a href={`/connexion${target ? `?next=${encodeURIComponent(target)}` : ""}`}>Se connecter</a>
             </>
           ) : (
             <>
               Pas encore de compte ?{" "}
-              <a href={`/inscription${nextPath ? `?next=${encodeURIComponent(nextPath)}` : ""}`}>Créer un compte</a>
+              <a href={`/inscription${target ? `?next=${encodeURIComponent(target)}` : ""}`}>Créer un compte</a>
             </>
           )}
         </p>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check } from "./Icons";
+import { refreshSession } from "./useSession";
 
 export function NotificationToggle({ initialEnabled }: { initialEnabled: boolean }) {
   const router = useRouter();
@@ -76,6 +77,7 @@ export function MarkAllReadButton() {
     setLoading(true);
     try {
       await fetch("/api/prof/notifications/lire", { method: "POST" });
+      refreshSession();
       router.refresh();
     } finally {
       setLoading(false);

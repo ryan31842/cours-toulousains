@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export default function LogoutButton() {
+export default function LogoutButton({ onLoggedOut }: { onLoggedOut?: () => void }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -13,6 +13,7 @@ export default function LogoutButton() {
     try {
       await fetch("/api/auth/deconnexion", { method: "POST" });
     } finally {
+      onLoggedOut?.();
       router.push("/");
       router.refresh();
       setLoading(false);

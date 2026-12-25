@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { COURSE_DURATION_MINUTES, PRICE_LABEL } from "@/lib/constants";
 import type { SlotView } from "@/lib/slots";
 import { CalendarIcon, Check, LockIcon } from "./Icons";
 import TeacherImage from "./TeacherImage";
+import { useSession } from "./useSession";
 
 type TeacherSummary = {
   slug: string;
@@ -18,8 +19,6 @@ type TeacherSummary = {
 type TeacherScheduleProps = {
   teacher: TeacherSummary;
   slots: SlotView[];
-  isLoggedIn: boolean;
-  initialSlotId: string | null;
 };
 
 type SlotGroup = {
@@ -28,14 +27,26 @@ type SlotGroup = {
   slots: SlotView[];
 };
 
-export default function TeacherSchedule({ teacher, slots, isLoggedIn, initialSlotId }: TeacherScheduleProps) {
-  const [selectedId, setSelectedId] = useState<string | null>(() => {
-    const initial = slots.find((slot) => slot.id === initialSlotId && slot.available);
-    return initial ? initial.id : null;
-  });
+export default function TeacherSchedule({ teacher, slots }: TeacherScheduleProps) {
+  const session = useSession();
+  const isLoggedIn = Boolean(session);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showCancelled, setShowCancelled] = useState(false);
   const [takenIds, setTakenIds] = useState<Set<string>>(() => new Set());
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Le créneau à présélectionner et le retour de paiement annulé sont lus dans l'URL côté navigateur,
+  // pour que la fiche professeur reste une page statique.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const slotId = params.get("creneau");
+    if (slotId) {
+      const slot = slots.find((item) => item.id === slotId && item.available);
+      if (slot) setSelectedId(slot.id);
+    }
+    setShowCancelled(params.get("paiement") === "annule");
+  }, [slots]);
 
   const groups = useMemo<SlotGroup[]>(() => {
     const map = new Map<string, SlotGroup>();
@@ -110,7 +121,14 @@ export default function TeacherSchedule({ teacher, slots, isLoggedIn, initialSlo
   }
 
   return (
-    <div className="schedule-layout">
+    <>
+      {showCancelled ? (
+        <p className="notice notice-info">
+          <CalendarIcon size={18} />
+          Paiement annulé. Vous pouvez choisir un autre créneau ci-dessous.
+        </p>
+      ) : null}
+      <div className="schedule-layout">
       <div className="schedule-days">
         {groups.length === 0 ? (
           <div className="schedule-empty">
@@ -234,6 +252,7 @@ export default function TeacherSchedule({ teacher, slots, isLoggedIn, initialSlo
             : "Vous reviendrez sur ce créneau après connexion pour finaliser le paiement."}
         </p>
       </aside>
-    </div>
+      </div>
+    </>
   );
 }
