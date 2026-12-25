@@ -1,14 +1,33 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { recordSiteVisit } from "@/lib/visits";
+import { getVisitRequestMeta, recordSiteVisit } from "@/lib/visits";
 
-/** Compte une visite anonyme (appelé par le navigateur à chaque page affichée). */
+/** Enregistre une visite (appelé par le navigateur à chaque page affichée) avec sa provenance. */
 export async function POST(request: NextRequest) {
-  let body: Record<string, unknown>;
+  let body: unknown;
   try {
-    body = (await request.json()) as Record<string, unknown>;
+    body = await request.json();
   } catch {
     return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
   }
-  await recordSiteVisit(body.path, body.visitorId);
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
+  }
+  const data = body as Record<string, unknown>;
+  const meta = getVisitRequestMeta(request.headers);
+  if (!meta.bot) {
+    const host = request.headers.get("host") || request.nextUrl.host;
+    await recordSiteVisit({
+      path: data.path,
+      visitorId: data.visitorId,
+      referrer: data.referrer,
+      utmSource: data.utmSource,
+      siteHost: host,
+      ip: meta.ip,
+      city: meta.city,
+      country: meta.country,
+      device: meta.device,
+      browser: meta.browser,
+    });
+  }
   return NextResponse.json({ ok: true });
 }

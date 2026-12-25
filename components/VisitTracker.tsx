@@ -4,7 +4,10 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 const VISITOR_KEY = "cdc_visitor";
+const SOURCE_KEY = "cdc_ref";
 const VISITOR_ID = /^[a-zA-Z0-9-]{8,64}$/;
+
+type SourceInfo = { referrer: string; utmSource: string };
 
 /** Identifiant anonyme du navigateur, gardé localement, pour compter un visiteur une fois par jour. */
 function getVisitorId(): string {
@@ -22,13 +25,41 @@ function getVisitorId(): string {
   }
 }
 
+/** Retient pendant l'onglet le site d'où vient le visiteur, pour l'attribuer à toutes ses pages. */
+function getSourceInfo(): SourceInfo {
+  let fallbackReferrer = "";
+  try {
+    fallbackReferrer = typeof document !== "undefined" ? document.referrer || "" : "";
+    const stored = window.sessionStorage.getItem(SOURCE_KEY);
+    if (stored) {
+      const parsed = JSON.parse(stored) as Partial<SourceInfo>;
+      return {
+        referrer: typeof parsed.referrer === "string" ? parsed.referrer : "",
+        utmSource: typeof parsed.utmSource === "string" ? parsed.utmSource : "",
+      };
+    }
+    const utmSource = new URLSearchParams(window.location.search).get("utm_source") || "";
+    const info: SourceInfo = { referrer: fallbackReferrer, utmSource };
+    window.sessionStorage.setItem(SOURCE_KEY, JSON.stringify(info));
+    return info;
+  } catch {
+    return { referrer: fallbackReferrer, utmSource: "" };
+  }
+}
+
 /** Envoie une page vue à l'administration, sans compter les pages d'administration. */
 export default function VisitTracker() {
   const pathname = usePathname();
 
   useEffect(() => {
     if (!pathname || /^\/(admin|api|_next|__freebuff)/.test(pathname)) return;
-    const payload = JSON.stringify({ path: pathname, visitorId: getVisitorId() });
+    const source = getSourceInfo();
+    const payload = JSON.stringify({
+      path: pathname,
+      visitorId: getVisitorId(),
+      referrer: source.referrer.slice(0, 1000),
+      utmSource: source.utmSource.slice(0, 80),
+    });
     if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
       navigator.sendBeacon("/api/visits", new Blob([payload], { type: "application/json" }));
       return;

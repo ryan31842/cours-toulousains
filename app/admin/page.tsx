@@ -12,7 +12,7 @@ import { getAdminPayments } from "@/lib/bookings";
 import { getSiteContent } from "@/lib/content";
 import { listTeacherAccountsForAdmin, parseScheduleJson, rowToTeacher } from "@/lib/enseignants";
 import { formatHourLabel, weekDayLabel } from "@/lib/teacherOptions";
-import { getVisitStats } from "@/lib/visits";
+import { getVisitDetails, getVisitStats } from "@/lib/visits";
 
 export const metadata: Metadata = {
   title: "Administration",
@@ -43,10 +43,12 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   const requestedDays = Array.isArray(params.jours) ? params.jours[0] : params.jours;
   const visitDays = requestedDays === "7" ? 7 : requestedDays === "30" ? 30 : 14;
 
-  const [accounts, siteContent, visitStats, paymentsData] = await Promise.all([
+  const [accounts, siteContent, visitsData, paymentsData] = await Promise.all([
     listTeacherAccountsForAdmin(),
     tab === "site" ? getSiteContent() : Promise.resolve(null),
-    tab === "visites" ? getVisitStats(30) : Promise.resolve(null),
+    tab === "visites"
+      ? Promise.all([getVisitStats(30), getVisitDetails(visitDays)]).then(([stats, details]) => ({ stats, details }))
+      : Promise.resolve(null),
     tab === "paiements" ? getAdminPayments() : Promise.resolve(null),
   ]);
   const pendingCount = accounts.filter((account) => !account.approved).length;
@@ -226,8 +228,8 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           <AdminPayments payments={paymentsData.payments} summary={paymentsData.summary} />
         ) : tab === "site" && siteContent ? (
           <AdminSiteEditor initialTexts={siteContent.texts} initialBlocks={siteContent.blocks} />
-        ) : visitStats ? (
-          <AdminVisits stats={visitStats} days={visitDays} />
+        ) : visitsData ? (
+          <AdminVisits stats={visitsData.stats} days={visitDays} details={visitsData.details} />
         ) : null}
       </div>
     </div>

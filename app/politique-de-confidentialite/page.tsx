@@ -108,8 +108,9 @@ export default function PolitiqueDeConfidentialitePage() {
                   référence du paiement.
                 </li>
                 <li>
-                  <strong>Visites du site :</strong> pages vues, date, et un identifiant anonyme gardé dans votre
-                  navigateur.
+                  <strong>Visites du site :</strong> pages vues, date et heure, site d&apos;où vous venez (moteur de
+                  recherche, site externe ou accès direct), adresse IP, ville et pays estimés à partir de cette
+                  adresse, type d&apos;appareil et navigateur, et un identifiant anonyme gardé dans votre navigateur.
                 </li>
               </ul>
               <p>
@@ -136,8 +137,9 @@ export default function PolitiqueDeConfidentialitePage() {
                   avant leur publication.
                 </li>
                 <li>
-                  <strong>Mesure des visites (intérêt légitime) :</strong> compter les visiteurs du site, sans
-                  publicité ni profilage.
+                  <strong>Mesure des visites (intérêt légitime) :</strong> compter les visiteurs, savoir d&apos;où
+                  ils viennent (moteur de recherche, site externe ou accès direct) et afficher la fréquentation dans
+                  l&apos;administration, sans publicité ni profilage publicitaire.
                 </li>
                 <li>
                   <strong>Sécurité (intérêt légitime) :</strong> protéger les comptes et le site contre les usages
@@ -152,8 +154,8 @@ export default function PolitiqueDeConfidentialitePage() {
               </h2>
               <ul className="legal-list">
                 <li>
-                  <strong>L&apos;administration de {SITE_NAME} :</strong> pour vérifier les fiches professeurs et
-                  gérer les réservations.
+                  <strong>L&apos;administration de {SITE_NAME} :</strong> pour vérifier les fiches professeurs,
+                  gérer les réservations et consulter les statistiques de visite (provenance, adresse IP, ville).
                 </li>
                 <li>
                   <strong>Le professeur concerné :</strong> voit le nom du client et le créneau réservé dans sa
@@ -184,8 +186,9 @@ export default function PolitiqueDeConfidentialitePage() {
               <p>
                 Le site est hébergé par Vercel Inc. (440 N Barranca Ave #4133, Covina, CA 91723, États-Unis). La base
                 de données est gérée par Turso (Chiselstrike Inc., États-Unis). Comme tout site web, nos serveurs
-                reçoivent votre adresse IP pour afficher les pages ; elle n&apos;est pas enregistrée dans notre base
-                de données.
+                reçoivent votre adresse IP pour afficher les pages. Pour les statistiques de visite, elle est
+                enregistrée dans notre base de données avec la ville et le pays estimés par Vercel à partir de cette
+                adresse.
               </p>
               <p>
                 Ces prestataires peuvent traiter des données en dehors de l&apos;Union européenne, notamment aux
@@ -213,8 +216,11 @@ export default function PolitiqueDeConfidentialitePage() {
                 </li>
                 <li>
                   <strong>cdc_visitor :</strong> identifiant aléatoire gardé dans le stockage local du navigateur,
-                  pour compter un visiteur une fois par jour. Il ne contient ni nom, ni adresse e-mail, ni adresse
-                  IP.
+                  pour compter un visiteur une fois par jour. Il ne contient ni nom ni adresse e-mail.
+                </li>
+                <li>
+                  <strong>cdc_ref :</strong> information gardée dans le stockage de session du navigateur (effacée à
+                  la fermeture de l&apos;onglet), qui retient le site d&apos;où vous venez pendant votre visite.
                 </li>
               </ul>
               <p>Vous pouvez effacer l&apos;identifiant de visite en vidant les données du site dans votre navigateur.</p>
@@ -234,9 +240,10 @@ export default function PolitiqueDeConfidentialitePage() {
                   <strong>Session de connexion :</strong> 30 jours au maximum, puis supprimée à la déconnexion.
                 </li>
                 <li>
-                  <strong>Statistiques de visite :</strong> le comptage par jour et l&apos;identifiant anonyme servent
-                  à suivre l&apos;audience du site dans le temps. Vous pouvez effacer l&apos;identifiant à tout
-                  moment depuis votre navigateur.
+                  <strong>Statistiques de visite :</strong> le détail (page vue, provenance, adresse IP, ville et
+                  pays, appareil) est gardé 12 mois, puis supprimé automatiquement. Les totaux par jour et
+                  l&apos;identifiant anonyme servent à suivre l&apos;audience du site dans le temps. Vous pouvez
+                  effacer l&apos;identifiant à tout moment depuis votre navigateur.
                 </li>
               </ul>
             </article>

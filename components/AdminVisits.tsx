@@ -1,9 +1,62 @@
 import Link from "next/link";
-import type { VisitDay } from "@/lib/visits";
+import type { VisitDay, VisitDetails } from "@/lib/visits";
 
-type AdminVisitsProps = { stats: VisitDay[]; days: number };
+type AdminVisitsProps = { stats: VisitDay[]; days: number; details: VisitDetails };
 
 const PERIODS = [7, 14, 30];
+
+const VISIT_DATE_FORMAT = new Intl.DateTimeFormat("fr-FR", {
+  timeZone: "Europe/Paris",
+  day: "2-digit",
+  month: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+const KIND_LABELS: Record<string, string> = {
+  search: "Moteur de recherche",
+  ia: "Assistant IA",
+  site: "Site externe",
+  campaign: "Campagne",
+  direct: "Accès direct",
+};
+
+let regionNames: Intl.DisplayNames | null = null;
+try {
+  regionNames = new Intl.DisplayNames(["fr"], { type: "region" });
+} catch {
+  regionNames = null;
+}
+
+function kindKey(kind: string): string {
+  return kind in KIND_LABELS ? kind : "direct";
+}
+
+function formatVisitDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return VISIT_DATE_FORMAT.format(date);
+}
+
+function formatLocation(city: string | null, country: string | null): string {
+  const parts: string[] = [];
+  if (city) parts.push(city);
+  if (country) {
+    let label = country;
+    try {
+      label = regionNames?.of(country) ?? country;
+    } catch {
+      label = country;
+    }
+    parts.push(label);
+  }
+  return parts.join(", ") || "—";
+}
+
+function formatDevice(device: string | null, browser: string | null): string {
+  return [device, browser].filter(Boolean).join(" · ") || "—";
+}
 
 function sumDays(days: VisitDay[]) {
   return days.reduce(
@@ -76,13 +129,14 @@ function Chart({ data }: { data: VisitDay[] }) {
   );
 }
 
-export default function AdminVisits({ stats, days }: AdminVisitsProps) {
+export default function AdminVisits({ stats, days, details }: AdminVisitsProps) {
   const period = Math.min(days, stats.length);
   const chartDays = stats.slice(-period);
   const today = stats[stats.length - 1] ?? { day: "", label: "", visitors: 0, views: 0 };
   const week = sumDays(stats.slice(-7));
   const month = sumDays(stats);
   const chartTotal = sumDays(chartDays);
+  const maxSourceViews = Math.max(1, ...details.sources.map((item) => item.views));
 
   return (
     <div className="admin-visits">
@@ -115,8 +169,8 @@ export default function AdminVisits({ stats, days }: AdminVisitsProps) {
           <div>
             <h2>Nombre de visiteurs</h2>
             <p className="admin-site-group-lead">
-              Personnes différentes venues sur le site chaque jour. Un même visiteur compte une fois par jour. Aucune
-              donnée personnelle n&apos;est enregistrée.
+              Personnes différentes venues sur le site chaque jour. Un même visiteur compte une fois par jour grâce à
+              un identifiant aléatoire gardé dans son navigateur. Le détail des visites est plus bas.
             </p>
           </div>
           <div className="admin-visit-periods" role="group" aria-label="Période affichée">
@@ -174,6 +228,99 @@ export default function AdminVisits({ stats, days }: AdminVisitsProps) {
             </table>
           </div>
         </details>
+      </section>
+
+      <section className="admin-site-group admin-visits-chart-card">
+        <div className="admin-visits-head">
+          <div>
+            <h2>D&apos;où viennent les visiteurs</h2>
+            <p className="admin-site-group-lead">
+              Moteur de recherche, assistant IA, site externe ou accès direct, sur les {days} derniers jours (pages
+              vues).
+            </p>
+          </div>
+        </div>
+
+        {details.sources.length === 0 ? (
+          <p className="admin-visit-empty">Aucune visite détaillée enregistrée sur cette période.</p>
+        ) : (
+          <ul className="admin-source-list">
+            {details.sources.map((item) => {
+              const kind = kindKey(item.kind);
+              return (
+                <li key={`${item.kind}-${item.source}`} className="admin-source-row">
+                  <span className="admin-source-name">
+                    <i className={`admin-source-dot is-${kind}`} aria-hidden="true" />
+                    <span>{item.source}</span>
+                    {kind !== "direct" ? <small>{KIND_LABELS[kind]}</small> : null}
+                  </span>
+                  <span className="admin-source-bar" aria-hidden="true">
+                    <i
+                      className={`is-${kind}`}
+                      style={{ width: `${Math.max(4, Math.round((item.views / maxSourceViews) * 100))}%` }}
+                    />
+                  </span>
+                  <strong>{item.views}</strong>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="admin-site-group admin-visits-chart-card">
+        <div className="admin-visits-head">
+          <div>
+            <h2>Dernières visites</h2>
+            <p className="admin-site-group-lead">
+              Chaque page vue sur la période, de la plus récente à la plus ancienne : moteur de recherche ou site
+              d&apos;origine, adresse IP, ville estimée par Vercel et appareil.
+            </p>
+          </div>
+        </div>
+
+        {details.visits.length === 0 ? (
+          <p className="admin-visit-empty">
+            Aucune visite détaillée enregistrée sur cette période. Le moteur de recherche, l&apos;adresse IP et la
+            ville apparaissent ici dès la prochaine visite.
+          </p>
+        ) : (
+          <div className="admin-log-wrap">
+            <table className="admin-log-table">
+              <thead>
+                <tr>
+                  <th scope="col">Date</th>
+                  <th scope="col">Moteur / provenance</th>
+                  <th scope="col">Adresse IP</th>
+                  <th scope="col">Ville</th>
+                  <th scope="col">Page</th>
+                  <th scope="col">Appareil</th>
+                </tr>
+              </thead>
+              <tbody>
+                {details.visits.map((visit) => {
+                  const kind = kindKey(visit.sourceKind);
+                  return (
+                    <tr key={visit.id}>
+                      <td data-label="Date">{formatVisitDate(visit.createdAt)}</td>
+                      <td data-label="Moteur / provenance">
+                        <span className={`admin-visit-badge is-${kind}`}>{visit.source}</span>
+                      </td>
+                      <td data-label="Adresse IP">
+                        <code className="admin-log-ip">{visit.ip ?? "—"}</code>
+                      </td>
+                      <td data-label="Ville">{formatLocation(visit.city, visit.country)}</td>
+                      <td data-label="Page" className="admin-log-path">
+                        {visit.path}
+                      </td>
+                      <td data-label="Appareil">{formatDevice(visit.device, visit.browser)}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
     </div>
   );

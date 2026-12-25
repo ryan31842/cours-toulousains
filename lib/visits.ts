@@ -1,6 +1,44 @@
+import { isIP } from "node:net";
 import { dbAll, dbRun } from "./db";
 
 export type VisitDay = { day: string; label: string; visitors: number; views: number };
+
+export type VisitSourceKind = "search" | "ia" | "site" | "campaign" | "direct";
+
+export type VisitSource = { label: string; kind: VisitSourceKind };
+
+export type VisitSourceStat = { source: string; kind: string; views: number };
+
+export type VisitLogEntry = {
+  id: number;
+  createdAt: string;
+  path: string;
+  source: string;
+  sourceKind: string;
+  ip: string | null;
+  city: string | null;
+  country: string | null;
+  device: string | null;
+  browser: string | null;
+};
+
+export type VisitDetails = {
+  sources: VisitSourceStat[];
+  visits: VisitLogEntry[];
+};
+
+export type VisitRecordInput = {
+  path: unknown;
+  visitorId?: unknown;
+  referrer?: unknown;
+  utmSource?: unknown;
+  siteHost?: unknown;
+  ip?: unknown;
+  city?: unknown;
+  country?: unknown;
+  device?: unknown;
+  browser?: unknown;
+};
 
 const PARIS_DAY = new Intl.DateTimeFormat("fr-CA", {
   timeZone: "Europe/Paris",
@@ -15,6 +53,37 @@ const DAY_LABEL = new Intl.DateTimeFormat("fr-FR", {
 });
 const VISITOR_ID = /^[a-zA-Z0-9-]{8,64}$/;
 const IGNORED_PATH = /^\/(admin|api|_next|__freebuff)/;
+const LOG_RETENTION_DAYS = 365;
+const LOG_LIMIT = 200;
+
+const AI_SOURCES: { label: string; matches: RegExp }[] = [
+  { label: "ChatGPT", matches: /(^|\.)(chatgpt\.com|chat\.openai\.com)$/ },
+  { label: "Perplexity", matches: /(^|\.)perplexity\.ai$/ },
+  { label: "Gemini", matches: /(^|\.)gemini\.google\.[a-z]{2,3}(\.[a-z]{2})?$/ },
+  { label: "Claude", matches: /(^|\.)claude\.ai$/ },
+  { label: "Copilot", matches: /(^|\.)copilot\.microsoft\.com$/ },
+  { label: "Mistral", matches: /(^|\.)(chat\.mistral\.ai|lechat\.mistral\.ai)$/ },
+  { label: "Grok", matches: /(^|\.)grok\.com$/ },
+];
+
+const SEARCH_SOURCES: { label: string; matches: RegExp }[] = [
+  { label: "Google", matches: /(^|\.)google\.[a-z]{2,3}(\.[a-z]{2})?$/ },
+  { label: "Bing", matches: /(^|\.)bing\.com$/ },
+  { label: "Yahoo", matches: /(^|\.)([a-z]{2}\.)?search\.yahoo\.[a-z]{2,3}(\.[a-z]{2})?$/ },
+  { label: "DuckDuckGo", matches: /(^|\.)duckduckgo\.com$/ },
+  { label: "Ecosia", matches: /(^|\.)ecosia\.org$/ },
+  { label: "Qwant", matches: /(^|\.)qwant\.com$/ },
+  { label: "Yandex", matches: /(^|\.)(yandex\.[a-z]{2,3}(\.[a-z]{2})?|ya\.ru)$/ },
+  { label: "Brave Search", matches: /(^|\.)search\.brave\.com$/ },
+  { label: "Startpage", matches: /(^|\.)startpage\.com$/ },
+  { label: "Baidu", matches: /(^|\.)baidu\.com$/ },
+  { label: "Ask", matches: /(^|\.)ask\.com$/ },
+  { label: "Seznam", matches: /(^|\.)seznam\.cz$/ },
+  { label: "Naver", matches: /(^|\.)search\.naver\.com$/ },
+  { label: "AOL", matches: /(^|\.)search\.aol\.com$/ },
+];
+
+const BOT_UA = /bot\b|bot\/|crawler|spider|crawl|slurp|bingpreview|facebookexternalhit|headlesschrome|lighthouse|pagespeed|curl\/|wget\/|python-requests/i;
 
 /** Journée civile à Paris, au format AAAA-MM-JJ. */
 function parisDay(date: Date): string {
@@ -28,21 +97,161 @@ function shiftDay(day: string, delta: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** Enregistre une page vue et, une seule fois par jour, un visiteur anonyme. */
-export async function recordSiteVisit(path: unknown, visitorId: unknown): Promise<void> {
-  if (typeof path !== "string") return;
-  const cleanPath = path.trim();
+function cleanText(value: unknown, max: number): string | null {
+  if (typeof value !== "string") return null;
+  const clean = value.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, max);
+  return clean || null;
+}
+
+function cleanUtm(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const clean = value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, " ")
+    .trim()
+    .slice(0, 40);
+  return clean || null;
+}
+
+function normalizeIp(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const candidate = value
+    .trim()
+    .replace(/^\[|\]$/g, "")
+    .replace(/^::ffff:/i, "");
+  return candidate && candidate.length <= 45 && isIP(candidate) ? candidate : null;
+}
+
+function cleanCountry(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const code = value.trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(code) ? code : null;
+}
+
+function parseUrl(value: string): URL | null {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Retrouve le moteur de recherche, l'assistant IA ou le site d'où vient le visiteur. */
+export function classifyVisitSource(
+  referrerRaw: unknown,
+  utmSourceRaw: unknown,
+  siteHost?: string | null,
+): VisitSource {
+  const site = (typeof siteHost === "string" ? siteHost : "").toLowerCase().replace(/^www\./, "").split(":")[0];
+  const referrer = typeof referrerRaw === "string" ? referrerRaw.trim().slice(0, 1000) : "";
+  const refUrl = referrer ? parseUrl(referrer) : null;
+
+  if (refUrl) {
+    const host = refUrl.hostname.toLowerCase().replace(/^www\./, "");
+    if (host && host !== site) {
+      if (host === "mail.google.com") return { label: "Gmail", kind: "site" };
+      for (const entry of AI_SOURCES) {
+        if (entry.matches.test(host)) return { label: entry.label, kind: "ia" };
+      }
+      for (const entry of SEARCH_SOURCES) {
+        if (entry.matches.test(host)) return { label: entry.label, kind: "search" };
+      }
+      return { label: host.slice(0, 120), kind: "site" };
+    }
+  }
+
+  const utm = cleanUtm(utmSourceRaw);
+  if (utm) return { label: `Campagne : ${utm}`, kind: "campaign" };
+  return { label: "Accès direct", kind: "direct" };
+}
+
+/** Type d'appareil et navigateur d'après l'en-tête User-Agent, et détection des robots. */
+export function parseUserAgent(value: unknown): { device: string | null; browser: string | null; bot: boolean } {
+  const ua = typeof value === "string" ? value.trim().slice(0, 500) : "";
+  if (!ua) return { device: null, browser: null, bot: false };
+
+  const bot = BOT_UA.test(ua);
+  const device =
+    /ipad|tablet|playbook|silk|kindle/i.test(ua) || (/android/i.test(ua) && !/mobile/i.test(ua))
+      ? "Tablette"
+      : /mobi|iphone|ipod|windows phone|android|blackberry|opera mini/i.test(ua)
+        ? "Mobile"
+        : "Ordinateur";
+
+  let browser = "Autre";
+  if (/edg(?:e|ios|a)?\//i.test(ua)) browser = "Edge";
+  else if (/opr\/|opios|opera/i.test(ua)) browser = "Opera";
+  else if (/samsungbrowser/i.test(ua)) browser = "Samsung Internet";
+  else if (/firefox\/|fxios\//i.test(ua)) browser = "Firefox";
+  else if (/chrome\/|crios\//i.test(ua)) browser = "Chrome";
+  else if (/safari\//i.test(ua)) browser = "Safari";
+
+  return { device, browser, bot };
+}
+
+export type VisitRequestMeta = {
+  ip: string | null;
+  city: string | null;
+  country: string | null;
+  device: string | null;
+  browser: string | null;
+  bot: boolean;
+};
+
+/** Lit l'adresse IP, la ville et le pays (en-têtes Vercel) et l'appareil depuis la requête. */
+export function getVisitRequestMeta(headers: Headers): VisitRequestMeta {
+  const forwarded = headers.get("x-forwarded-for") ?? "";
+  const rawIp =
+    (forwarded.split(",")[0] ?? "").trim() ||
+    (headers.get("x-real-ip") ?? "").trim() ||
+    (headers.get("x-vercel-forwarded-for") ?? "").trim();
+
+  const cityHeader = headers.get("x-vercel-ip-city");
+  let city: string | null = null;
+  if (cityHeader) {
+    try {
+      city = cleanText(decodeURIComponent(cityHeader), 80);
+    } catch {
+      city = cleanText(cityHeader, 80);
+    }
+  }
+
+  const ua = parseUserAgent(headers.get("user-agent"));
+  return {
+    ip: normalizeIp(rawIp),
+    city,
+    country: cleanCountry(headers.get("x-vercel-ip-country")),
+    device: ua.device,
+    browser: ua.browser,
+    bot: ua.bot,
+  };
+}
+
+/** Enregistre une page vue (totaux du jour) et son détail : provenance, IP, ville, appareil. */
+export async function recordSiteVisit(input: VisitRecordInput): Promise<void> {
+  if (typeof input.path !== "string") return;
+  const cleanPath = input.path.trim();
   if (!cleanPath.startsWith("/") || cleanPath.startsWith("//") || cleanPath.length > 300) return;
   if (IGNORED_PATH.test(cleanPath)) return;
 
-  const day = parisDay(new Date());
+  const now = new Date();
+  const day = parisDay(now);
+  const visitorId = typeof input.visitorId === "string" && VISITOR_ID.test(input.visitorId) ? input.visitorId : null;
+  const source = classifyVisitSource(
+    input.referrer,
+    input.utmSource,
+    typeof input.siteHost === "string" ? input.siteHost : null,
+  );
+
   try {
     await dbRun(
       `INSERT INTO site_visits_daily (day, views, visitors) VALUES (?, 1, 0)
        ON CONFLICT(day) DO UPDATE SET views = views + 1`,
       [day],
     );
-    if (typeof visitorId === "string" && VISITOR_ID.test(visitorId)) {
+    if (visitorId) {
       const inserted = await dbRun(
         "INSERT OR IGNORE INTO site_visits_visitors (day, visitor_id) VALUES (?, ?)",
         [day, visitorId],
@@ -51,6 +260,25 @@ export async function recordSiteVisit(path: unknown, visitorId: unknown): Promis
         await dbRun("UPDATE site_visits_daily SET visitors = visitors + 1 WHERE day = ?", [day]);
       }
     }
+    await dbRun(
+      `INSERT INTO site_visits_log
+         (day, created_at, path, visitor_id, source, source_kind, ip, city, country, device, browser)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        day,
+        now.toISOString(),
+        cleanPath,
+        visitorId,
+        source.label,
+        source.kind,
+        normalizeIp(input.ip),
+        cleanText(input.city, 80),
+        cleanCountry(input.country),
+        cleanText(input.device, 24),
+        cleanText(input.browser, 24),
+      ],
+    );
+    await dbRun("DELETE FROM site_visits_log WHERE day < ?", [shiftDay(day, -LOG_RETENTION_DAYS)]);
   } catch (error) {
     console.error("Enregistrement de la visite impossible :", error);
   }
@@ -78,4 +306,74 @@ export async function getVisitStats(days: number): Promise<VisitDay[]> {
     });
   }
   return stats;
+}
+
+type RawSourceRow = { source: unknown; kind: unknown; views: unknown };
+type RawVisitRow = {
+  id: unknown;
+  createdAt: unknown;
+  path: unknown;
+  source: unknown;
+  sourceKind: unknown;
+  ip: unknown;
+  city: unknown;
+  country: unknown;
+  device: unknown;
+  browser: unknown;
+};
+
+function asText(value: unknown, fallback: string): string {
+  return value === null || value === undefined ? fallback : String(value);
+}
+
+function asOptionalText(value: unknown): string | null {
+  return value === null || value === undefined ? null : String(value);
+}
+
+/** Provenance des visiteurs et dernières visites détaillées sur la période demandée. */
+export async function getVisitDetails(days: number): Promise<VisitDetails> {
+  const count = Math.min(365, Math.max(1, Math.floor(days)));
+  const today = parisDay(new Date());
+  const start = shiftDay(today, -(count - 1));
+
+  const [sourceRows, visitRows] = await Promise.all([
+    dbAll<RawSourceRow>(
+      `SELECT source, source_kind AS kind, COUNT(*) AS views
+         FROM site_visits_log
+        WHERE day >= ? AND day <= ?
+        GROUP BY source, source_kind
+        ORDER BY views DESC, source ASC
+        LIMIT 25`,
+      [start, today],
+    ),
+    dbAll<RawVisitRow>(
+      `SELECT id, created_at AS createdAt, path, source, source_kind AS sourceKind,
+              ip, city, country, device, browser
+         FROM site_visits_log
+        WHERE day >= ? AND day <= ?
+        ORDER BY id DESC
+        LIMIT ${LOG_LIMIT}`,
+      [start, today],
+    ),
+  ]);
+
+  return {
+    sources: sourceRows.map((row) => ({
+      source: asText(row.source, "Accès direct"),
+      kind: asText(row.kind, "direct"),
+      views: Number(row.views ?? 0),
+    })),
+    visits: visitRows.map((row) => ({
+      id: Number(row.id ?? 0),
+      createdAt: asText(row.createdAt, ""),
+      path: asText(row.path, "/"),
+      source: asText(row.source, "Accès direct"),
+      sourceKind: asText(row.sourceKind, "direct"),
+      ip: asOptionalText(row.ip),
+      city: asOptionalText(row.city),
+      country: asOptionalText(row.country),
+      device: asOptionalText(row.device),
+      browser: asOptionalText(row.browser),
+    })),
+  };
 }

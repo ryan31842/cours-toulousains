@@ -94,6 +94,21 @@ const SCHEMA_STATEMENTS = [
     visitor_id TEXT NOT NULL,
     PRIMARY KEY (day, visitor_id)
   )`,
+  `CREATE TABLE IF NOT EXISTS site_visits_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    day TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    path TEXT NOT NULL,
+    visitor_id TEXT,
+    source TEXT NOT NULL,
+    source_kind TEXT NOT NULL,
+    ip TEXT,
+    city TEXT,
+    country TEXT,
+    device TEXT,
+    browser TEXT
+  )`,
+  "CREATE INDEX IF NOT EXISTS idx_site_visits_log_day ON site_visits_log(day, id)",
 ];
 
 /**
