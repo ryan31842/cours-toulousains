@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
+import CustomBlocks from "@/components/CustomBlocks";
 import JsonLd from "@/components/JsonLd";
 import SubjectTicker from "@/components/SubjectTicker";
 import TeacherCard from "@/components/TeacherCard";
 import { ArrowRight, CalendarIcon, Check, CreditCard, GraduationCap, Sparkles } from "@/components/Icons";
 import { PRICE_LABEL } from "@/lib/constants";
 import { COURS_ALL, coursPath } from "@/lib/cours";
+import { getSiteContent } from "@/lib/content";
 import { listApprovedTeachers } from "@/lib/enseignants";
 import { CLIENTS_DESCRIPTION, SEO_FAQS, SEO_TITLE, SITE_NAME, faqJsonLd, socialMetadata, teacherListJsonLd } from "@/lib/seo";
 import { getRequestOrigin } from "@/lib/site";
@@ -42,8 +44,13 @@ const STEPS = [
 ];
 
 export default async function ClientHomePage() {
-  const origin = getRequestOrigin(await headers());
-  const teachers = await listApprovedTeachers();
+  const [origin, content, teachers] = await Promise.all([
+    headers().then((list) => getRequestOrigin(list)),
+    getSiteContent(),
+    listApprovedTeachers(),
+  ]);
+  const { texts } = content;
+  const clientBlocks = content.blocks.filter((block) => block.page === "clients");
 
   return (
     <div className="home">
@@ -57,12 +64,9 @@ export default async function ClientHomePage() {
               Cours Toulousains · Cours particuliers à Toulouse
             </p>
             <h1>
-              Cours particuliers à Toulouse, <em>pas chers</em> et tout près de chez vous.
+              {texts.clientsTitleLead} <em>{texts.clientsTitleEm}</em> {texts.clientsTitleTail}
             </h1>
-            <p className="hero-lead">
-              Cours particuliers pas cher à Toulouse : choisissez votre professeur, découvrez ses créneaux et réservez
-              un cours d&apos;une heure. Simple, local, {PRICE_LABEL} tout compris, sans abonnement.
-            </p>
+            <p className="hero-lead">{texts.clientsLead}</p>
             <div className="hero-actions">
               <Link href="#professeurs" className="btn btn-primary btn-lg">
                 Trouver mon prof
@@ -125,7 +129,7 @@ export default async function ClientHomePage() {
             <div>
               <p className="eyebrow">Nos professeurs</p>
               <h2>
-                Choisissez votre <em>prof.</em>
+                {texts.teachersTitleLead} <em>{texts.teachersTitleEm}</em>
               </h2>
             </div>
             <p className="section-lead">
@@ -166,13 +170,10 @@ export default async function ClientHomePage() {
             <div>
               <p className="eyebrow eyebrow-light">Comment ça marche</p>
               <h2>
-                Un cours réservé en <em>trois clics.</em>
+                {texts.howTitleLead} <em>{texts.howTitleEm}</em>
               </h2>
             </div>
-            <p className="how-lead">
-              Pas de devis, pas d&apos;appel à passer, pas d&apos;abonnement. Vous voyez les profils, les créneaux et le
-              prix. Vous choisissez.
-            </p>
+            <p className="how-lead">{texts.howLead}</p>
           </div>
 
           <ol className="how-grid">
@@ -211,12 +212,9 @@ export default async function ClientHomePage() {
             <div className="price-copy">
               <p className="eyebrow">Un tarif clair</p>
               <h2>
-                Un prix simple, <em>pas de surprise.</em>
+                {texts.priceTitleLead} <em>{texts.priceTitleEm}</em>
               </h2>
-              <p className="price-text">
-                Un cours particulier d&apos;une heure avec un professeur sélectionné, c&apos;est {PRICE_LABEL}. Ni plus,
-                ni moins. Vous payez uniquement le cours réservé.
-              </p>
+              <p className="price-text">{texts.priceText}</p>
               <ul className="price-list">
                 <li>
                   <Check size={17} /> Cours d&apos;une heure, en tête-à-tête
@@ -277,6 +275,14 @@ export default async function ClientHomePage() {
           </div>
         </div>
       </section>
+
+      {clientBlocks.length > 0 ? (
+        <section className="section site-blocks-section">
+          <div className="container">
+            <CustomBlocks blocks={clientBlocks} />
+          </div>
+        </section>
+      ) : null}
 
       <section className="final-section">
         <div className="container">

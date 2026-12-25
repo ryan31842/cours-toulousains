@@ -79,6 +79,11 @@ const SCHEMA_STATEMENTS = [
     UNIQUE(teacher_id, booking_id)
   )`,
   "CREATE INDEX IF NOT EXISTS idx_notifications_teacher ON notifications(teacher_id, created_at)",
+  `CREATE TABLE IF NOT EXISTS site_content (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  )`,
 ];
 
 /**

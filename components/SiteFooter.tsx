@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { CONTACT_EMAIL } from "@/lib/constants";
+import { getSiteContent } from "@/lib/content";
 import { COURS_ALL, coursPath } from "@/lib/cours";
 import { Mail } from "./Icons";
 
-export default function SiteFooter() {
+export default async function SiteFooter() {
+  const { texts } = await getSiteContent();
+
   return (
     <footer className="site-footer">
       <div className="container">
@@ -17,10 +20,7 @@ export default function SiteFooter() {
                 Cours <em>Toulousains</em>
               </span>
             </Link>
-            <p>
-              Cours Toulousains : des cours particuliers simples et abordables à Toulouse. Choisissez votre professeur,
-              réservez son créneau, c&apos;est parti.
-            </p>
+            <p>{texts.footerDescription}</p>
           </div>
 
           <div className="footer-col">
@@ -84,7 +84,7 @@ export default function SiteFooter() {
 
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} Cours Toulousains · Cours particuliers à Toulouse</span>
-          <span>Fait avec soin pour les familles toulousaines.</span>
+          <span>{texts.footerTagline}</span>
         </div>
       </div>
     </footer>

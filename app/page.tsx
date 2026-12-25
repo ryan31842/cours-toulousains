@@ -9,8 +9,10 @@ import {
   GraduationCap,
   Mail,
 } from "@/components/Icons";
+import CustomBlocks from "@/components/CustomBlocks";
 import SubjectTicker from "@/components/SubjectTicker";
 import { getCurrentUser } from "@/lib/auth";
+import { getSiteContent } from "@/lib/content";
 import { PRICE_LABEL } from "@/lib/constants";
 import { COURS_ALL, coursPath } from "@/lib/cours";
 import { HOME_DESCRIPTION, SITE_NAME, socialMetadata } from "@/lib/seo";
@@ -25,7 +27,9 @@ export const metadata: Metadata = {
 };
 
 export default async function RoleChoicePage() {
-  const user = await getCurrentUser();
+  const [user, content] = await Promise.all([getCurrentUser(), getSiteContent()]);
+  const { texts } = content;
+  const homeBlocks = content.blocks.filter((block) => block.page === "home");
   const spaceHref = user?.role === "teacher" ? "/prof/espace" : "/mes-cours";
   const spaceLabel = user?.role === "teacher" ? "Ouvrir mon espace prof" : "Ouvrir mon espace parent";
 
@@ -36,16 +40,12 @@ export default async function RoleChoicePage() {
           <div className="role-head">
             <p className="eyebrow">
               <span className="eyebrow-dot" />
-              Cours Toulousains · Toulouse
+              {texts.homeEyebrow}
             </p>
             <h1>
-              Cours particuliers à Toulouse, <em>pas chers.</em>
+              {texts.homeTitleLead} <em>{texts.homeTitleEm}</em>
             </h1>
-            <p className="role-lead">
-              Vous êtes client ou prof ? Côté client, trouvez le bon professeur particulier à Toulouse et réservez un
-              cours d&apos;une heure pour {PRICE_LABEL}, à domicile ou en visio. Côté prof, créez votre fiche et recevez
-              vos premiers élèves.
-            </p>
+            <p className="role-lead">{texts.homeLead}</p>
             {user ? (
               <div className="role-connected">
                 <span>
@@ -169,13 +169,9 @@ export default async function RoleChoicePage() {
             <div className="role-seo-card">
               <p className="eyebrow">Cours particuliers à Toulouse</p>
               <h2 id="cours-particuliers-toulouse">
-                Cours particuliers pas cher à Toulouse : <em>{PRICE_LABEL} l&apos;heure</em>
+                {texts.homeSeoTitleLead} <em>{texts.homeSeoTitleEm}</em>
               </h2>
-              <p>
-                Cours Toulousains propose des cours particuliers pas chers aux familles toulousaines : un cours
-                d&apos;une heure en tête-à-tête coûte {PRICE_LABEL} tout compris, sans abonnement ni frais de dossier.
-                Chaque professeur est vérifié par notre équipe avant d&apos;être proposé aux parents.
-              </p>
+              <p>{texts.homeSeoText}</p>
               <p>
                 Les cours ont lieu à domicile à Toulouse ou en visio, selon le professeur choisi. Les élèves du
                 primaire, du collège et du lycée peuvent prendre des cours de mathématiques, de physique-chimie, de
@@ -209,6 +205,8 @@ export default async function RoleChoicePage() {
               </div>
             </div>
           </section>
+
+          <CustomBlocks blocks={homeBlocks} />
         </div>
         <div className="role-ticker">
           <SubjectTicker />

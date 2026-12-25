@@ -28,7 +28,7 @@ export default async function AdminLoginPage() {
             Accès <em>administrateur.</em>
           </h1>
           <p className="admin-login-lead">
-            Connectez-vous pour valider les professeurs, retirer une validation ou supprimer une fiche.
+            Connectez-vous pour valider les professeurs et modifier les textes ou les éléments du site.
           </p>
           {isAdminConfigured() ? (
             <AdminLoginForm idPrefix="page" />

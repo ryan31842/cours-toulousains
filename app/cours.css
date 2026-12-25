@@ -376,6 +376,30 @@ a.cours-chip:active {
   padding: 64px 0 90px;
 }
 
+/* Éléments ajoutés depuis l'administration. */
+.site-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 28px;
+}
+
+.site-blocks-section {
+  padding-top: 0;
+}
+
+.site-blocks-section .site-blocks {
+  margin-top: 0;
+}
+
+.site-block h2 {
+  overflow-wrap: anywhere;
+}
+
+.site-block p {
+  white-space: pre-line;
+}
+
 /* Liens « cours particuliers » dans le pied de page. */
 .footer-cours {
   display: flex;
