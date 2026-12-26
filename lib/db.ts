@@ -106,7 +106,10 @@ const SCHEMA_STATEMENTS = [
     city TEXT,
     country TEXT,
     device TEXT,
-    browser TEXT
+    browser TEXT,
+    os TEXT,
+    model TEXT,
+    screen TEXT
   )`,
   "CREATE INDEX IF NOT EXISTS idx_site_visits_log_day ON site_visits_log(day, id)",
 ];
@@ -171,6 +174,18 @@ async function initSchema(): Promise<void> {
       await client.execute("ALTER TABLE teacher_accounts ADD COLUMN approved INTEGER NOT NULL DEFAULT 0");
     } catch (error) {
       if (!/duplicate column/i.test(String(error))) throw error;
+    }
+  }
+
+  // Migration douce : système, modèle et taille d'écran des visites détaillées.
+  const visitColumns = await client.execute("PRAGMA table_info(site_visits_log)");
+  for (const column of ["os", "model", "screen"]) {
+    if (!visitColumns.rows.some((row) => String(row.name) === column)) {
+      try {
+        await client.execute(`ALTER TABLE site_visits_log ADD COLUMN ${column} TEXT`);
+      } catch (error) {
+        if (!/duplicate column/i.test(String(error))) throw error;
+      }
     }
   }
 }

@@ -8,7 +8,7 @@ const PRIVACY_PATH = "/politique-de-confidentialite";
 const PRIVACY_TITLE = "Politique de confidentialité";
 const PRIVACY_DESCRIPTION =
   "Politique de confidentialité de Cours Toulousains : données collectées, utilisations, cookies, durées de conservation et droits (accès, rectification, suppression).";
-const UPDATED_LABEL = "25 décembre 2026";
+const UPDATED_LABEL = "26 décembre 2026";
 
 // Page statique, régénérée au plus tard toutes les heures.
 export const revalidate = 3600;
@@ -110,7 +110,9 @@ export default function PolitiqueDeConfidentialitePage() {
                 <li>
                   <strong>Visites du site :</strong> pages vues, date et heure, site d&apos;où vous venez (moteur de
                   recherche, site externe ou accès direct), adresse IP, ville et pays estimés à partir de cette
-                  adresse, type d&apos;appareil et navigateur, et un identifiant anonyme gardé dans votre navigateur.
+                  adresse, type d&apos;appareil, système et version, modèle quand le navigateur le donne (par exemple
+                  sur Android), taille de l&apos;écran, navigateur, et un identifiant anonyme gardé dans votre
+                  navigateur.
                 </li>
               </ul>
               <p>
@@ -241,7 +243,8 @@ export default function PolitiqueDeConfidentialitePage() {
                 </li>
                 <li>
                   <strong>Statistiques de visite :</strong> le détail (page vue, provenance, adresse IP, ville et
-                  pays, appareil) est gardé 12 mois, puis supprimé automatiquement. Les totaux par jour et
+                  pays, appareil, système, modèle et taille d&apos;écran) est gardé 12 mois, puis supprimé
+                  automatiquement. Les totaux par jour et
                   l&apos;identifiant anonyme servent à suivre l&apos;audience du site dans le temps. Vous pouvez
                   effacer l&apos;identifiant à tout moment depuis votre navigateur.
                 </li>

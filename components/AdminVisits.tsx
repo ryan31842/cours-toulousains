@@ -63,8 +63,17 @@ function formatLocation(city: string | null, country: string | null): string {
   return parts.join(", ") || "—";
 }
 
-function formatDevice(device: string | null, browser: string | null): string {
-  return [device, browser].filter(Boolean).join(" · ") || "—";
+function formatDevice(
+  device: string | null,
+  os: string | null,
+  model: string | null,
+  browser: string | null,
+  screen: string | null,
+): string {
+  const system = [os, model && os && !os.includes(model) ? `(${model})` : model].filter(Boolean).join(" ");
+  const parts = [device, system, browser].filter(Boolean);
+  const text = parts.join(" · ") || "—";
+  return screen ? `${text} · écran ${screen.replace("x", "×")}` : text;
 }
 
 function sumDays(days: VisitDay[]) {
@@ -342,10 +351,10 @@ export default function AdminVisits({ stats, days, details }: AdminVisitsProps) 
         <section className="admin-site-group admin-visits-chart-card">
           <div className="admin-visits-head">
             <div>
-              <h2>Appareils</h2>
+              <h2>Appareils et systèmes</h2>
               <p className="admin-site-group-lead">
-                Mobile, tablette ou ordinateur, d&apos;après le navigateur du visiteur, sur les {days} derniers jours
-                (pages vues).
+                Mobile, tablette ou ordinateur, avec le système et la version quand le navigateur les donne (macOS,
+                Windows 11, Android…), sur les {days} derniers jours (pages vues).
               </p>
             </div>
           </div>
@@ -368,6 +377,25 @@ export default function AdminVisits({ stats, days, details }: AdminVisitsProps) 
           <InfoList
             items={details.browsers}
             empty="Aucun navigateur enregistré sur cette période."
+          />
+        </section>
+
+        <section className="admin-site-group admin-visits-chart-card">
+          <div className="admin-visits-head">
+            <div>
+              <h2>Écrans des visiteurs</h2>
+              <p className="admin-site-group-lead">
+                Taille de l&apos;écran en pixels, envoyée par le navigateur, sur les {days} derniers jours (pages vues).
+                Elle donne un indice sur le modèle (un MacBook Pro 14 pouces affiche par exemple 1512 × 982).
+              </p>
+            </div>
+          </div>
+          <InfoList
+            items={details.screens.map((item) => ({
+              label: item.label === "Inconnu" ? item.label : item.label.replace("x", " × "),
+              views: item.views,
+            }))}
+            empty="Aucun écran enregistré sur cette période."
           />
         </section>
       </div>
@@ -398,7 +426,7 @@ export default function AdminVisits({ stats, days, details }: AdminVisitsProps) 
                   <th scope="col">Adresse IP</th>
                   <th scope="col">Ville</th>
                   <th scope="col">Page</th>
-                  <th scope="col">Appareil</th>
+                  <th scope="col">Appareil et système</th>
                 </tr>
               </thead>
               <tbody>
@@ -419,7 +447,9 @@ export default function AdminVisits({ stats, days, details }: AdminVisitsProps) 
                       <td data-label="Page" className="admin-log-path">
                         {visit.path}
                       </td>
-                      <td data-label="Appareil">{formatDevice(visit.device, visit.browser)}</td>
+                      <td data-label="Appareil et système">
+                        {formatDevice(visit.device, visit.os, visit.model, visit.browser, visit.screen)}
+                      </td>
                     </tr>
                   );
                 })}

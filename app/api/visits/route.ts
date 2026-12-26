@@ -27,6 +27,12 @@ export async function POST(request: NextRequest) {
       country: meta.country,
       device: meta.device,
       browser: meta.browser,
+      os: meta.os,
+      platform: data.platform,
+      platformVersion: data.platformVersion,
+      model: data.model,
+      architecture: data.architecture,
+      screen: data.screen,
     });
   }
   return NextResponse.json({ ok: true });

@@ -20,6 +20,9 @@ export type VisitLogEntry = {
   country: string | null;
   device: string | null;
   browser: string | null;
+  os: string | null;
+  model: string | null;
+  screen: string | null;
 };
 
 export type VisitCountStat = { label: string; views: number };
@@ -32,6 +35,7 @@ export type VisitDetails = {
   locations: VisitLocationStat[];
   devices: VisitCountStat[];
   browsers: VisitCountStat[];
+  screens: VisitCountStat[];
   visits: VisitLogEntry[];
 };
 
@@ -46,6 +50,12 @@ export type VisitRecordInput = {
   country?: unknown;
   device?: unknown;
   browser?: unknown;
+  os?: unknown;
+  platform?: unknown;
+  platformVersion?: unknown;
+  model?: unknown;
+  architecture?: unknown;
+  screen?: unknown;
 };
 
 const PARIS_DAY = new Intl.DateTimeFormat("fr-CA", {
@@ -175,10 +185,80 @@ export function classifyVisitSource(
   return { label: "Accès direct", kind: "direct" };
 }
 
-/** Type d'appareil et navigateur d'après l'en-tête User-Agent, et détection des robots. */
-export function parseUserAgent(value: unknown): { device: string | null; browser: string | null; bot: boolean } {
+/** Système d'exploitation d'après l'en-tête User-Agent (les navigateurs figent parfois la version). */
+function parseOsFromUa(ua: string): string | null {
+  if (!ua) return null;
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    const match = ua.match(/OS (\d+)[_.](\d+)/i);
+    return match ? `iOS ${match[1]}.${match[2]}` : "iOS";
+  }
+  if (/Android/i.test(ua)) {
+    const match = ua.match(/Android\s+(\d+(?:\.\d+)?)/i);
+    return match ? `Android ${match[1]}` : "Android";
+  }
+  if (/Windows NT 10\.0/i.test(ua)) return "Windows 10 ou 11";
+  if (/Windows NT 6\.3/i.test(ua)) return "Windows 8.1";
+  if (/Windows NT 6\.1/i.test(ua)) return "Windows 7";
+  if (/Windows/i.test(ua)) return "Windows";
+  if (/CrOS/i.test(ua)) return "ChromeOS";
+  if (/Macintosh|Mac OS X/i.test(ua)) {
+    const match = ua.match(/Mac OS X (\d+)[_.](\d+)/i);
+    if (match && !(match[1] === "10" && match[2] === "15")) return `macOS ${match[1]}.${match[2]}`;
+    return "macOS";
+  }
+  if (/Linux/i.test(ua)) return "Linux";
+  return null;
+}
+
+/** Précise le système avec les informations du navigateur (Chrome, Edge) : version, puce ARM ou Intel. */
+function refineOs(
+  uaOs: string | null,
+  platformRaw: unknown,
+  platformVersionRaw: unknown,
+  architectureRaw: unknown,
+): string | null {
+  const platform = (cleanText(platformRaw, 24) ?? "").toLowerCase();
+  const version = cleanText(platformVersionRaw, 24) ?? "";
+  const parts = version.split(".").filter(Boolean);
+  const architecture = (cleanText(architectureRaw, 16) ?? "").toLowerCase();
+  const archLabel = architecture === "arm" ? " (ARM)" : architecture === "x86" ? " (Intel)" : "";
+
+  if (platform === "macos") {
+    const short = parts.length >= 2 ? `${parts[0]}.${parts[1]}` : parts[0];
+    return `${short ? `macOS ${short}` : "macOS"}${archLabel}`;
+  }
+  if (platform === "windows") {
+    const major = Number(parts[0] ?? 0);
+    if (major >= 13) return `Windows 11${archLabel}`;
+    if (major > 0) return `Windows 10${archLabel}`;
+    return uaOs === "Windows 10 ou 11" ? "Windows" : (uaOs ?? "Windows");
+  }
+  if (platform === "android") {
+    if (parts[0]) return `Android ${parts[0]}`;
+    return uaOs ?? "Android";
+  }
+  if (platform === "chrome os" || platform === "chromeos") return "ChromeOS";
+  if (platform === "linux") return "Linux";
+  return uaOs;
+}
+
+/** Taille de l'écran en pixels CSS, au format « 1512x982 ». */
+function normalizeScreen(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+  const match = value.trim().match(/^(\d{2,5})[x×](\d{2,5})$/i);
+  if (!match) return null;
+  return `${Number(match[1])}x${Number(match[2])}`;
+}
+
+/** Type d'appareil, navigateur et système d'après l'en-tête User-Agent, et détection des robots. */
+export function parseUserAgent(value: unknown): {
+  device: string | null;
+  browser: string | null;
+  os: string | null;
+  bot: boolean;
+} {
   const ua = typeof value === "string" ? value.trim().slice(0, 500) : "";
-  if (!ua) return { device: null, browser: null, bot: false };
+  if (!ua) return { device: null, browser: null, os: null, bot: false };
 
   const bot = BOT_UA.test(ua);
   const device =
@@ -196,7 +276,7 @@ export function parseUserAgent(value: unknown): { device: string | null; browser
   else if (/chrome\/|crios\//i.test(ua)) browser = "Chrome";
   else if (/safari\//i.test(ua)) browser = "Safari";
 
-  return { device, browser, bot };
+  return { device, browser, os: parseOsFromUa(ua), bot };
 }
 
 export type VisitRequestMeta = {
@@ -205,6 +285,7 @@ export type VisitRequestMeta = {
   country: string | null;
   device: string | null;
   browser: string | null;
+  os: string | null;
   bot: boolean;
 };
 
@@ -233,6 +314,7 @@ export function getVisitRequestMeta(headers: Headers): VisitRequestMeta {
     country: cleanCountry(headers.get("x-vercel-ip-country")),
     device: ua.device,
     browser: ua.browser,
+    os: ua.os,
     bot: ua.bot,
   };
 }
@@ -252,6 +334,9 @@ export async function recordSiteVisit(input: VisitRecordInput): Promise<void> {
     input.utmSource,
     typeof input.siteHost === "string" ? input.siteHost : null,
   );
+  const os = refineOs(cleanText(input.os, 40), input.platform, input.platformVersion, input.architecture);
+  const model = cleanText(input.model, 48);
+  const screen = normalizeScreen(input.screen);
 
   try {
     await dbRun(
@@ -270,8 +355,8 @@ export async function recordSiteVisit(input: VisitRecordInput): Promise<void> {
     }
     await dbRun(
       `INSERT INTO site_visits_log
-         (day, created_at, path, visitor_id, source, source_kind, ip, city, country, device, browser)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         (day, created_at, path, visitor_id, source, source_kind, ip, city, country, device, browser, os, model, screen)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         day,
         now.toISOString(),
@@ -284,6 +369,9 @@ export async function recordSiteVisit(input: VisitRecordInput): Promise<void> {
         cleanCountry(input.country),
         cleanText(input.device, 24),
         cleanText(input.browser, 24),
+        os,
+        model,
+        screen,
       ],
     );
     await dbRun("DELETE FROM site_visits_log WHERE day < ?", [shiftDay(day, -LOG_RETENTION_DAYS)]);
@@ -330,6 +418,9 @@ type RawVisitRow = {
   country: unknown;
   device: unknown;
   browser: unknown;
+  os: unknown;
+  model: unknown;
+  screen: unknown;
 };
 
 function asText(value: unknown, fallback: string): string {
@@ -346,7 +437,7 @@ export async function getVisitDetails(days: number): Promise<VisitDetails> {
   const today = parisDay(new Date());
   const start = shiftDay(today, -(count - 1));
 
-  const [sourceRows, pageRows, locationRows, deviceRows, browserRows, visitRows] = await Promise.all([
+  const [sourceRows, pageRows, locationRows, deviceRows, browserRows, screenRows, visitRows] = await Promise.all([
     dbAll<RawSourceRow>(
       `SELECT source, source_kind AS kind, COUNT(*) AS views
          FROM site_visits_log
@@ -375,12 +466,15 @@ export async function getVisitDetails(days: number): Promise<VisitDetails> {
       [start, today],
     ),
     dbAll<RawCountRow>(
-      `SELECT COALESCE(device, 'Inconnu') AS label, COUNT(*) AS views
+      `SELECT COALESCE(device, 'Inconnu')
+              || CASE WHEN os IS NOT NULL AND os <> '' THEN ' · ' || os ELSE '' END
+              || CASE WHEN model IS NOT NULL AND model <> '' THEN ' (' || model || ')' ELSE '' END AS label,
+              COUNT(*) AS views
          FROM site_visits_log
         WHERE day >= ? AND day <= ?
-        GROUP BY COALESCE(device, 'Inconnu')
+        GROUP BY device, os, model
         ORDER BY views DESC, label ASC
-        LIMIT 10`,
+        LIMIT 12`,
       [start, today],
     ),
     dbAll<RawCountRow>(
@@ -392,9 +486,18 @@ export async function getVisitDetails(days: number): Promise<VisitDetails> {
         LIMIT 10`,
       [start, today],
     ),
+    dbAll<RawCountRow>(
+      `SELECT COALESCE(screen, 'Inconnu') AS label, COUNT(*) AS views
+         FROM site_visits_log
+        WHERE day >= ? AND day <= ?
+        GROUP BY COALESCE(screen, 'Inconnu')
+        ORDER BY views DESC, label ASC
+        LIMIT 10`,
+      [start, today],
+    ),
     dbAll<RawVisitRow>(
       `SELECT id, created_at AS createdAt, path, source, source_kind AS sourceKind,
-              ip, city, country, device, browser
+              ip, city, country, device, browser, os, model, screen
          FROM site_visits_log
         WHERE day >= ? AND day <= ?
         ORDER BY id DESC
@@ -422,6 +525,7 @@ export async function getVisitDetails(days: number): Promise<VisitDetails> {
     })),
     devices: deviceRows.map(countStat),
     browsers: browserRows.map(countStat),
+    screens: screenRows.map(countStat),
     visits: visitRows.map((row) => ({
       id: Number(row.id ?? 0),
       createdAt: asText(row.createdAt, ""),
@@ -433,6 +537,9 @@ export async function getVisitDetails(days: number): Promise<VisitDetails> {
       country: asOptionalText(row.country),
       device: asOptionalText(row.device),
       browser: asOptionalText(row.browser),
+      os: asOptionalText(row.os),
+      model: asOptionalText(row.model),
+      screen: asOptionalText(row.screen),
     })),
   };
 }
