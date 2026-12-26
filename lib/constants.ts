@@ -3,7 +3,7 @@ export const PRICE_LABEL = "20\u00a0€";
 export const TEACHER_PAY_CENTS = 1500;
 export const TEACHER_PAY_LABEL = "15\u00a0€";
 export const COURSE_DURATION_MINUTES = 60;
-export const CONTACT_EMAIL = "bonjour@courstoulousains.fr";
+export const CONTACT_EMAIL = "courstoulousains@gmail.com";
 
 export function formatEuros(cents: number): string {
   const hasCents = cents % 100 !== 0;
