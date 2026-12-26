@@ -22,8 +22,16 @@ export type VisitLogEntry = {
   browser: string | null;
 };
 
+export type VisitCountStat = { label: string; views: number };
+
+export type VisitLocationStat = { city: string | null; country: string | null; views: number };
+
 export type VisitDetails = {
   sources: VisitSourceStat[];
+  pages: VisitCountStat[];
+  locations: VisitLocationStat[];
+  devices: VisitCountStat[];
+  browsers: VisitCountStat[];
   visits: VisitLogEntry[];
 };
 
@@ -309,6 +317,8 @@ export async function getVisitStats(days: number): Promise<VisitDay[]> {
 }
 
 type RawSourceRow = { source: unknown; kind: unknown; views: unknown };
+type RawCountRow = { label: unknown; views: unknown };
+type RawLocationRow = { city: unknown; country: unknown; views: unknown };
 type RawVisitRow = {
   id: unknown;
   createdAt: unknown;
@@ -336,7 +346,7 @@ export async function getVisitDetails(days: number): Promise<VisitDetails> {
   const today = parisDay(new Date());
   const start = shiftDay(today, -(count - 1));
 
-  const [sourceRows, visitRows] = await Promise.all([
+  const [sourceRows, pageRows, locationRows, deviceRows, browserRows, visitRows] = await Promise.all([
     dbAll<RawSourceRow>(
       `SELECT source, source_kind AS kind, COUNT(*) AS views
          FROM site_visits_log
@@ -344,6 +354,42 @@ export async function getVisitDetails(days: number): Promise<VisitDetails> {
         GROUP BY source, source_kind
         ORDER BY views DESC, source ASC
         LIMIT 25`,
+      [start, today],
+    ),
+    dbAll<RawCountRow>(
+      `SELECT path AS label, COUNT(*) AS views
+         FROM site_visits_log
+        WHERE day >= ? AND day <= ?
+        GROUP BY path
+        ORDER BY views DESC, path ASC
+        LIMIT 12`,
+      [start, today],
+    ),
+    dbAll<RawLocationRow>(
+      `SELECT city, country, COUNT(*) AS views
+         FROM site_visits_log
+        WHERE day >= ? AND day <= ?
+        GROUP BY city, country
+        ORDER BY views DESC, city ASC
+        LIMIT 12`,
+      [start, today],
+    ),
+    dbAll<RawCountRow>(
+      `SELECT COALESCE(device, 'Inconnu') AS label, COUNT(*) AS views
+         FROM site_visits_log
+        WHERE day >= ? AND day <= ?
+        GROUP BY COALESCE(device, 'Inconnu')
+        ORDER BY views DESC, label ASC
+        LIMIT 10`,
+      [start, today],
+    ),
+    dbAll<RawCountRow>(
+      `SELECT COALESCE(browser, 'Inconnu') AS label, COUNT(*) AS views
+         FROM site_visits_log
+        WHERE day >= ? AND day <= ?
+        GROUP BY COALESCE(browser, 'Inconnu')
+        ORDER BY views DESC, label ASC
+        LIMIT 10`,
       [start, today],
     ),
     dbAll<RawVisitRow>(
@@ -357,12 +403,25 @@ export async function getVisitDetails(days: number): Promise<VisitDetails> {
     ),
   ]);
 
+  const countStat = (row: RawCountRow): VisitCountStat => ({
+    label: asText(row.label, "Inconnu"),
+    views: Number(row.views ?? 0),
+  });
+
   return {
     sources: sourceRows.map((row) => ({
       source: asText(row.source, "Accès direct"),
       kind: asText(row.kind, "direct"),
       views: Number(row.views ?? 0),
     })),
+    pages: pageRows.map((row) => countStat({ label: asText(row.label, "/"), views: row.views })),
+    locations: locationRows.map((row) => ({
+      city: asOptionalText(row.city),
+      country: asOptionalText(row.country),
+      views: Number(row.views ?? 0),
+    })),
+    devices: deviceRows.map(countStat),
+    browsers: browserRows.map(countStat),
     visits: visitRows.map((row) => ({
       id: Number(row.id ?? 0),
       createdAt: asText(row.createdAt, ""),

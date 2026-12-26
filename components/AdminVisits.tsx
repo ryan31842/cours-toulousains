@@ -74,6 +74,31 @@ function sumDays(days: VisitDay[]) {
   );
 }
 
+type CountItem = { label: string; views: number };
+
+function InfoList({ items, empty }: { items: CountItem[]; empty: string }) {
+  if (items.length === 0) return <p className="admin-visit-empty">{empty}</p>;
+  const max = Math.max(1, ...items.map((item) => item.views));
+  return (
+    <ul className="admin-source-list">
+      {items.map((item) => (
+        <li key={item.label} className="admin-source-row">
+          <span className="admin-source-name">
+            <span>{item.label}</span>
+          </span>
+          <span className="admin-source-bar" aria-hidden="true">
+            <i
+              className="is-direct"
+              style={{ width: `${Math.max(4, Math.round((item.views / max) * 100))}%` }}
+            />
+          </span>
+          <strong>{item.views}</strong>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Chart({ data }: { data: VisitDay[] }) {
   const rawMax = Math.max(4, ...data.map((day) => Math.max(day.views, day.visitors)));
   const step = Math.max(1, Math.ceil(rawMax / 4));
@@ -278,6 +303,74 @@ export default function AdminVisits({ stats, days, details }: AdminVisitsProps) 
           </ul>
         )}
       </section>
+
+      <div className="admin-info-grid">
+        <section className="admin-site-group admin-visits-chart-card">
+          <div className="admin-visits-head">
+            <div>
+              <h2>Pages les plus vues</h2>
+              <p className="admin-site-group-lead">
+                Les pages consultées sur les {days} derniers jours, de la plus vue à la moins vue (pages vues).
+              </p>
+            </div>
+          </div>
+          <InfoList
+            items={details.pages}
+            empty="Aucune visite détaillée enregistrée sur cette période."
+          />
+        </section>
+
+        <section className="admin-site-group admin-visits-chart-card">
+          <div className="admin-visits-head">
+            <div>
+              <h2>Villes des visiteurs</h2>
+              <p className="admin-site-group-lead">
+                Ville et pays estimés par Vercel à partir de l&apos;adresse IP, sur les {days} derniers jours (pages
+                vues).
+              </p>
+            </div>
+          </div>
+          <InfoList
+            items={details.locations.map((item) => {
+              const label = formatLocation(item.city, item.country);
+              return { label: label === "—" ? "Ville inconnue" : label, views: item.views };
+            })}
+            empty="Aucune ville enregistrée sur cette période."
+          />
+        </section>
+
+        <section className="admin-site-group admin-visits-chart-card">
+          <div className="admin-visits-head">
+            <div>
+              <h2>Appareils</h2>
+              <p className="admin-site-group-lead">
+                Mobile, tablette ou ordinateur, d&apos;après le navigateur du visiteur, sur les {days} derniers jours
+                (pages vues).
+              </p>
+            </div>
+          </div>
+          <InfoList
+            items={details.devices}
+            empty="Aucun appareil enregistré sur cette période."
+          />
+        </section>
+
+        <section className="admin-site-group admin-visits-chart-card">
+          <div className="admin-visits-head">
+            <div>
+              <h2>Navigateurs</h2>
+              <p className="admin-site-group-lead">
+                Navigateur utilisé par les visiteurs (Chrome, Firefox, Safari…), sur les {days} derniers jours (pages
+                vues).
+              </p>
+            </div>
+          </div>
+          <InfoList
+            items={details.browsers}
+            empty="Aucun navigateur enregistré sur cette période."
+          />
+        </section>
+      </div>
 
       <section className="admin-site-group admin-visits-chart-card">
         <div className="admin-visits-head">
