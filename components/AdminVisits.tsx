@@ -367,6 +367,20 @@ export default function AdminVisits({ stats, days, details }: AdminVisitsProps) 
         <section className="admin-site-group admin-visits-chart-card">
           <div className="admin-visits-head">
             <div>
+              <h2>Modèles précis</h2>
+              <p className="admin-site-group-lead">
+                Modèle exact de l&apos;appareil quand le navigateur le transmet (surtout Chrome et Edge sur Android :
+                Pixel 7, Galaxy S23…). Sur iPhone, Mac ou PC, le navigateur ne donne pas le modèle : « Non
+                communiqué ». Sur les {days} derniers jours (pages vues).
+              </p>
+            </div>
+          </div>
+          <InfoList items={details.models} empty="Aucun modèle enregistré sur cette période." />
+        </section>
+
+        <section className="admin-site-group admin-visits-chart-card">
+          <div className="admin-visits-head">
+            <div>
               <h2>Navigateurs</h2>
               <p className="admin-site-group-lead">
                 Navigateur utilisé par les visiteurs (Chrome, Firefox, Safari…), sur les {days} derniers jours (pages

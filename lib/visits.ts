@@ -34,6 +34,7 @@ export type VisitDetails = {
   pages: VisitCountStat[];
   locations: VisitLocationStat[];
   devices: VisitCountStat[];
+  models: VisitCountStat[];
   browsers: VisitCountStat[];
   screens: VisitCountStat[];
   visits: VisitLogEntry[];
@@ -437,7 +438,8 @@ export async function getVisitDetails(days: number): Promise<VisitDetails> {
   const today = parisDay(new Date());
   const start = shiftDay(today, -(count - 1));
 
-  const [sourceRows, pageRows, locationRows, deviceRows, browserRows, screenRows, visitRows] = await Promise.all([
+  const [sourceRows, pageRows, locationRows, deviceRows, modelRows, browserRows, screenRows, visitRows] =
+    await Promise.all([
     dbAll<RawSourceRow>(
       `SELECT source, source_kind AS kind, COUNT(*) AS views
          FROM site_visits_log
@@ -467,14 +469,22 @@ export async function getVisitDetails(days: number): Promise<VisitDetails> {
     ),
     dbAll<RawCountRow>(
       `SELECT COALESCE(device, 'Inconnu')
-              || CASE WHEN os IS NOT NULL AND os <> '' THEN ' · ' || os ELSE '' END
-              || CASE WHEN model IS NOT NULL AND model <> '' THEN ' (' || model || ')' ELSE '' END AS label,
+              || CASE WHEN os IS NOT NULL AND os <> '' THEN ' · ' || os ELSE '' END AS label,
               COUNT(*) AS views
          FROM site_visits_log
         WHERE day >= ? AND day <= ?
-        GROUP BY device, os, model
+        GROUP BY device, os
         ORDER BY views DESC, label ASC
         LIMIT 12`,
+      [start, today],
+    ),
+    dbAll<RawCountRow>(
+      `SELECT COALESCE(NULLIF(model, ''), 'Non communiqué') AS label, COUNT(*) AS views
+         FROM site_visits_log
+        WHERE day >= ? AND day <= ?
+        GROUP BY COALESCE(NULLIF(model, ''), 'Non communiqué')
+        ORDER BY views DESC, label ASC
+        LIMIT 10`,
       [start, today],
     ),
     dbAll<RawCountRow>(
@@ -524,6 +534,7 @@ export async function getVisitDetails(days: number): Promise<VisitDetails> {
       views: Number(row.views ?? 0),
     })),
     devices: deviceRows.map(countStat),
+    models: modelRows.map(countStat),
     browsers: browserRows.map(countStat),
     screens: screenRows.map(countStat),
     visits: visitRows.map((row) => ({
