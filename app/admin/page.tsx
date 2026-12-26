@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import AdminOverview from "@/components/AdminOverview";
 import AdminPayments from "@/components/AdminPayments";
 import AdminSiteEditor from "@/components/AdminSiteEditor";
 import AdminTeacherActions from "@/components/AdminTeacherActions";
@@ -8,9 +9,12 @@ import AdminVisits from "@/components/AdminVisits";
 import TeacherImage from "@/components/TeacherImage";
 import { ArrowUpRight, FileText, GraduationCap, Mail, UserRound } from "@/components/Icons";
 import { isAdminAuthenticated } from "@/lib/admin";
-import { getAdminPayments } from "@/lib/bookings";
+import { getAdminBookings, getAdminPayments } from "@/lib/bookings";
 import { getSiteContent } from "@/lib/content";
+import { isEmailEnabled } from "@/lib/emails";
 import { listTeacherAccountsForAdmin, parseScheduleJson, rowToTeacher } from "@/lib/enseignants";
+import { isStripeEnabled } from "@/lib/payments";
+import { getSiteOrigin } from "@/lib/seo";
 import { formatHourLabel, weekDayLabel } from "@/lib/teacherOptions";
 import { getVisitDetails, getVisitStats } from "@/lib/visits";
 
@@ -33,23 +37,30 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
   const params = searchParams ? await searchParams : {};
   const requestedTab = Array.isArray(params.onglet) ? params.onglet[0] : params.onglet;
   const tab =
-    requestedTab === "site"
-      ? "site"
-      : requestedTab === "visites"
-        ? "visites"
-        : requestedTab === "paiements"
-          ? "paiements"
-          : "professeurs";
+    requestedTab === "professeurs"
+      ? "professeurs"
+      : requestedTab === "site"
+        ? "site"
+        : requestedTab === "visites"
+          ? "visites"
+          : requestedTab === "paiements"
+            ? "paiements"
+            : "apercu";
   const requestedDays = Array.isArray(params.jours) ? params.jours[0] : params.jours;
   const visitDays = requestedDays === "7" ? 7 : requestedDays === "30" ? 30 : 14;
 
-  const [accounts, siteContent, visitsData, paymentsData] = await Promise.all([
+  const [accounts, siteContent, visitsData, paymentsData, overviewData] = await Promise.all([
     listTeacherAccountsForAdmin(),
     tab === "site" ? getSiteContent() : Promise.resolve(null),
     tab === "visites"
       ? Promise.all([getVisitStats(30), getVisitDetails(visitDays)]).then(([stats, details]) => ({ stats, details }))
       : Promise.resolve(null),
     tab === "paiements" ? getAdminPayments() : Promise.resolve(null),
+    tab === "apercu"
+      ? Promise.all([getAdminBookings(), getAdminPayments(), getVisitStats(30), getSiteOrigin()]).then(
+          ([bookings, payments, visits, siteUrl]) => ({ bookings, paymentsSummary: payments.summary, visits, siteUrl }),
+        )
+      : Promise.resolve(null),
   ]);
   const pendingCount = accounts.filter((account) => !account.approved).length;
   const approvedCount = accounts.length - pendingCount;
@@ -76,7 +87,18 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
         </header>
 
         <nav className="admin-tabs" aria-label="Onglets de l'administration">
-          <Link href="/admin" className={`admin-tab${tab === "professeurs" ? " is-active" : ""}`} aria-current={tab === "professeurs" ? "page" : undefined}>
+          <Link
+            href="/admin"
+            className={`admin-tab${tab === "apercu" ? " is-active" : ""}`}
+            aria-current={tab === "apercu" ? "page" : undefined}
+          >
+            Aperçu
+          </Link>
+          <Link
+            href="/admin?onglet=professeurs"
+            className={`admin-tab${tab === "professeurs" ? " is-active" : ""}`}
+            aria-current={tab === "professeurs" ? "page" : undefined}
+          >
             Professeurs
             {pendingCount > 0 ? <span className="admin-tab-count">{pendingCount}</span> : null}
           </Link>
@@ -99,7 +121,15 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
           </Link>
         </nav>
 
-        {tab === "professeurs" ? (
+        {tab === "apercu" && overviewData ? (
+          <AdminOverview
+            teacherCounts={{ pending: pendingCount, approved: approvedCount, total: accounts.length }}
+            bookings={overviewData.bookings}
+            paymentsSummary={overviewData.paymentsSummary}
+            visits={overviewData.visits}
+            services={{ stripe: isStripeEnabled(), emails: isEmailEnabled(), siteUrl: overviewData.siteUrl }}
+          />
+        ) : tab === "professeurs" ? (
           <>
             <div className="admin-stats" aria-label="Résumé des professeurs">
               <div className="admin-stat">

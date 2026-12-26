@@ -181,3 +181,64 @@ export async function getAdminPayments(): Promise<{ payments: AdminPayment[]; su
     },
   };
 }
+
+export type AdminBooking = {
+  id: string;
+  status: string;
+  start_at: string;
+  created_at: string;
+  expires_at: string | null;
+  paid_at: string | null;
+  amount_cents: number;
+  payment_provider: string | null;
+  parent_first_name: string | null;
+  parent_last_name: string | null;
+  parent_email: string | null;
+  teacher_first_name: string | null;
+  teacher_last_name: string | null;
+  teacher_subject: string | null;
+};
+
+export type AdminBookingsResult = {
+  upcoming: AdminBooking[];
+  recent: AdminBooking[];
+  counts: { confirmed: number; upcoming: number; pending: number; total: number };
+};
+
+type CountRow = { n: number | bigint | null };
+
+const BOOKING_SELECT = `SELECT b.id, b.status, b.start_at, b.created_at, b.expires_at, b.paid_at, b.amount_cents, b.payment_provider,
+       u.first_name AS parent_first_name, u.last_name AS parent_last_name, u.email AS parent_email,
+       t.first_name AS teacher_first_name, t.last_name AS teacher_last_name, t.subject AS teacher_subject
+  FROM bookings b
+  LEFT JOIN users u ON u.id = b.user_id
+  LEFT JOIN teacher_accounts t ON ('prof-' || t.id) = b.teacher_id`;
+
+/** Prochains cours, dernières réservations et compteurs, pour l'aperçu de l'administration. */
+export async function getAdminBookings(): Promise<AdminBookingsResult> {
+  const nowISO = new Date().toISOString();
+  const [upcoming, recent, confirmed, upcomingCount, pending, total] = await Promise.all([
+    dbAll<AdminBooking>(
+      `${BOOKING_SELECT} WHERE b.status = 'confirmed' AND b.start_at >= ? ORDER BY b.start_at ASC LIMIT 10`,
+      [nowISO],
+    ),
+    dbAll<AdminBooking>(`${BOOKING_SELECT} ORDER BY b.created_at DESC LIMIT 15`),
+    dbGet<CountRow>("SELECT COUNT(*) AS n FROM bookings WHERE status = 'confirmed'"),
+    dbGet<CountRow>("SELECT COUNT(*) AS n FROM bookings WHERE status = 'confirmed' AND start_at >= ?", [nowISO]),
+    dbGet<CountRow>(
+      "SELECT COUNT(*) AS n FROM bookings WHERE status = 'pending' AND expires_at IS NOT NULL AND expires_at > ?",
+      [nowISO],
+    ),
+    dbGet<CountRow>("SELECT COUNT(*) AS n FROM bookings"),
+  ]);
+  return {
+    upcoming,
+    recent,
+    counts: {
+      confirmed: Number(confirmed?.n ?? 0),
+      upcoming: Number(upcomingCount?.n ?? 0),
+      pending: Number(pending?.n ?? 0),
+      total: Number(total?.n ?? 0),
+    },
+  };
+}

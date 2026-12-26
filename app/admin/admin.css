@@ -1189,6 +1189,93 @@
   overflow-wrap: anywhere;
 }
 
+/* Aperçu de l'administration : chiffres clés, cours, réservations, services */
+.admin-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.admin-booking-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-booking-badge.is-paid {
+  background: rgba(154, 209, 124, 0.28);
+  color: #365c24;
+}
+
+.admin-booking-badge.is-pending {
+  background: rgba(243, 201, 105, 0.35);
+  color: #7a5512;
+}
+
+.admin-booking-badge.is-expired,
+.admin-booking-badge.is-cancelled {
+  background: rgba(36, 28, 43, 0.08);
+  color: var(--ink-soft);
+}
+
+.admin-service-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.admin-service-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+
+.admin-service-row strong {
+  color: var(--ink);
+}
+
+.admin-service-row small {
+  flex-basis: 100%;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.admin-overview-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.admin-overview-links a {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(36, 28, 43, 0.14);
+  background: var(--paper);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.admin-overview-links a:hover {
+  border-color: rgba(36, 28, 43, 0.3);
+}
+
 .admin-info-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
