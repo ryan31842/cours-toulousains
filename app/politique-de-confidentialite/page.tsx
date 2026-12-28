@@ -8,7 +8,7 @@ const PRIVACY_PATH = "/politique-de-confidentialite";
 const PRIVACY_TITLE = "Politique de confidentialité";
 const PRIVACY_DESCRIPTION =
   "Politique de confidentialité de Cours Toulousains : données collectées, utilisations, cookies, durées de conservation et droits (accès, rectification, suppression).";
-const UPDATED_LABEL = "26 décembre 2026";
+const UPDATED_LABEL = "28 décembre 2026";
 
 // Page statique, régénérée au plus tard toutes les heures.
 export const revalidate = 3600;
@@ -101,7 +101,8 @@ export default function PolitiqueDeConfidentialitePage() {
                 </li>
                 <li>
                   <strong>Compte professeur :</strong> nom, prénom, adresse e-mail, mot de passe (chiffré), photo,
-                  CV, matières, niveaux, quartiers, diplômes, expérience, présentation et disponibilités.
+                  CV, matières, niveaux, quartiers, diplômes, expérience, présentation, disponibilités et RIB
+                  (titulaire du compte, IBAN, BIC) pour verser la rémunération.
                 </li>
                 <li>
                   <strong>Réservations :</strong> professeur choisi, date et heure du cours, montant, statut et
@@ -131,8 +132,8 @@ export default function PolitiqueDeConfidentialitePage() {
                   enregistrer et confirmer les cours, prévenir le professeur quand un cours est réservé et payé.
                 </li>
                 <li>
-                  <strong>Paiement (contrat, obligations comptables) :</strong> encaisser le prix du cours et garder
-                  les justificatifs de paiement.
+                  <strong>Paiement (contrat, obligations comptables) :</strong> encaisser le prix du cours, verser
+                  sa rémunération au professeur grâce à son RIB et garder les justificatifs de paiement.
                 </li>
                 <li>
                   <strong>Vérification des professeurs (contrat, intérêt légitime) :</strong> contrôler les fiches
@@ -157,7 +158,9 @@ export default function PolitiqueDeConfidentialitePage() {
               <ul className="legal-list">
                 <li>
                   <strong>L&apos;administration de {SITE_NAME} :</strong> pour vérifier les fiches professeurs,
-                  gérer les réservations et consulter les statistiques de visite (provenance, adresse IP, ville).
+                  gérer les réservations, verser la rémunération des professeurs (leur RIB n&apos;est visible que par
+                  eux et par l&apos;administration) et consulter les statistiques de visite (provenance, adresse IP,
+                  ville).
                 </li>
                 <li>
                   <strong>Le professeur concerné :</strong> voit le nom du client et le créneau réservé dans sa

@@ -11,11 +11,14 @@ import {
   WEEK_DAY_OPTIONS,
   formatHourLabel,
 } from "@/lib/teacherOptions";
+import { TEACHER_PAY_LABEL } from "@/lib/constants";
+import { formatIban, validateRib } from "@/lib/rib";
 import {
   ArrowRight,
   Bell,
   CalendarIcon,
   Check,
+  CreditCard,
   FileText,
   GraduationCap,
   Mail,
@@ -27,15 +30,24 @@ const STEP_META = [
   { label: "Emploi du temps", icon: CalendarIcon },
   { label: "Professions", icon: GraduationCap },
   { label: "Email", icon: Mail },
+  { label: "RIB", icon: CreditCard },
   { label: "Notifications", icon: Bell },
 ];
 
-const STEP_TITLES = ["Votre CV", "Votre emploi du temps", "Vos professions", "Votre adresse email", "Activez vos notifications"];
+const STEP_TITLES = [
+  "Votre CV",
+  "Votre emploi du temps",
+  "Vos professions",
+  "Votre adresse email",
+  "Votre RIB",
+  "Activez vos notifications",
+];
 const STEP_DESCRIPTIONS = [
   "Déposez votre CV PDF si vous en avez un, ajoutez votre photo (obligatoire), puis présentez votre parcours. Les parents verront cette présentation sur votre fiche une fois validée.",
   "Choisissez vos jours et vos heures habituelles. Les parents pourront réserver ces créneaux sur les 14 prochains jours.",
   "Indiquez ce que vous enseignez, les niveaux que vous accompagnez et où vous donnez cours.",
   "Votre email sert d'identifiant de connexion et reste privé. Choisissez aussi votre mot de passe.",
+  `Votre RIB sert uniquement à vous verser ${TEACHER_PAY_LABEL} par heure enseignée. Il reste privé : il n'apparaît jamais sur votre fiche publique.`,
   "Vérifiez votre fiche, activez vos notifications, puis envoyez-la. L'administration la valide avant sa publication auprès des parents.",
 ];
 
@@ -131,7 +143,12 @@ export default function TeacherOnboarding() {
   const [password, setPassword] = useState("");
   const [passwordConfirm, setPasswordConfirm] = useState("");
 
-  // Étape 5 : notifications
+  // Étape 5 : RIB
+  const [ribHolder, setRibHolder] = useState("");
+  const [ribIban, setRibIban] = useState("");
+  const [ribBic, setRibBic] = useState("");
+
+  // Étape 6 : notifications
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
 
   function scrollTop() {
@@ -139,6 +156,11 @@ export default function TeacherOnboarding() {
   }
 
   function goToStep(next: number) {
+    // Préremplit le titulaire du RIB avec le prénom et le nom saisis à l'étape Email.
+    if (next === 5 && !ribHolder.trim()) {
+      const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
+      if (fullName) setRibHolder(fullName);
+    }
     setStep(next);
     setError(null);
     scrollTop();
@@ -236,13 +258,17 @@ export default function TeacherOnboarding() {
       if (password !== passwordConfirm) return "Les deux mots de passe ne sont pas identiques.";
       return null;
     }
-    if (current === 5 && !notificationsEnabled) return "Activez les notifications pour finaliser votre inscription.";
+    if (current === 5) {
+      const check = validateRib({ holder: ribHolder, iban: ribIban, bic: ribBic });
+      return check.ok ? null : check.error;
+    }
+    if (current === 6 && !notificationsEnabled) return "Activez les notifications pour finaliser votre inscription.";
     return null;
   }
 
   async function handleSubmit() {
     if (submitting) return;
-    const message = validateStep(5);
+    const message = validateStep(6);
     if (message) {
       setError(message);
       return;
@@ -275,6 +301,9 @@ export default function TeacherOnboarding() {
           notificationsEnabled,
           photoDataUrl,
           cvFile,
+          ribHolder: ribHolder.trim(),
+          ribIban,
+          ribBic,
         }),
       });
       const data = (await response.json().catch(() => ({}))) as {
@@ -307,7 +336,7 @@ export default function TeacherOnboarding() {
       setError(message);
       return;
     }
-    if (step < 5) {
+    if (step < 6) {
       goToStep(step + 1);
     } else {
       void handleSubmit();
@@ -346,7 +375,7 @@ export default function TeacherOnboarding() {
       <form className="onboarding-card" onSubmit={handleNext} noValidate>
         <div className="onboarding-step-head">
           <span className="onboarding-count">
-            Étape {step} sur 5 · {STEP_META[step - 1].label}
+            Étape {step} sur 6 · {STEP_META[step - 1].label}
           </span>
           <h2>{STEP_TITLES[step - 1]}</h2>
           <p>{STEP_DESCRIPTIONS[step - 1]}</p>
@@ -661,6 +690,59 @@ export default function TeacherOnboarding() {
 
         {step === 5 ? (
           <div className="onboarding-fields">
+            <p className="schedule-hint">
+              <CreditCard size={16} />
+              Vous trouverez votre IBAN et votre BIC sur votre relevé d&apos;identité bancaire (RIB). Ils servent
+              uniquement à vous verser {TEACHER_PAY_LABEL} par heure enseignée et ne sont jamais visibles par les
+              parents.
+            </p>
+            <div className="field">
+              <label htmlFor="ribHolder">Titulaire du compte</label>
+              <input
+                id="ribHolder"
+                value={ribHolder}
+                onChange={(event) => setRibHolder(event.target.value)}
+                placeholder="Camille Moreau"
+                autoComplete="name"
+                maxLength={80}
+              />
+              <span className="field-hint">Le nom inscrit sur votre compte bancaire (vous, en général).</span>
+            </div>
+            <div className="field">
+              <label htmlFor="ribIban">IBAN</label>
+              <input
+                id="ribIban"
+                value={ribIban}
+                onChange={(event) => setRibIban(event.target.value.toUpperCase())}
+                placeholder="FR76 3000 6000 0112 3456 7890 189"
+                maxLength={42}
+                spellCheck={false}
+                autoComplete="off"
+              />
+              <span className="field-hint">
+                27 caractères pour un compte français. Les espaces ne sont pas obligatoires.
+              </span>
+            </div>
+            <div className="field">
+              <label htmlFor="ribBic">BIC (facultatif)</label>
+              <input
+                id="ribBic"
+                value={ribBic}
+                onChange={(event) => setRibBic(event.target.value.toUpperCase())}
+                placeholder="BNPAFRPP"
+                maxLength={14}
+                spellCheck={false}
+                autoComplete="off"
+              />
+              <span className="field-hint">
+                8 ou 11 caractères. Facultatif pour un virement vers un compte en France.
+              </span>
+            </div>
+          </div>
+        ) : null}
+
+        {step === 6 ? (
+          <div className="onboarding-fields">
             <div className="recap">
               <div className="recap-block">
                 <div className="recap-head">
@@ -751,6 +833,23 @@ export default function TeacherOnboarding() {
                   {firstName.trim()} {lastName.trim()}
                 </p>
               </div>
+
+              <div className="recap-block">
+                <div className="recap-head">
+                  <span className="recap-icon">
+                    <CreditCard size={17} />
+                  </span>
+                  <strong>RIB</strong>
+                  <button type="button" onClick={() => goToStep(5)}>
+                    Modifier
+                  </button>
+                </div>
+                <p>{ribHolder.trim() || "Titulaire non renseigné"}</p>
+                <p className="recap-muted">
+                  {ribIban.trim() ? `IBAN ${formatIban(ribIban)}` : "IBAN non renseigné"}
+                  {ribBic.trim() ? ` · BIC ${ribBic.replace(/\s+/g, "").toUpperCase()}` : ""}
+                </p>
+              </div>
             </div>
 
             <label className={`notif-activate${notificationsEnabled ? " is-on" : ""}`}>
@@ -795,7 +894,7 @@ export default function TeacherOnboarding() {
           ) : (
             <span />
           )}
-          {step < 5 ? (
+          {step < 6 ? (
             <button type="submit" className="btn btn-primary btn-lg">
               Continuer
               <ArrowRight size={18} />

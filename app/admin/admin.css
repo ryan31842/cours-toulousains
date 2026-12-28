@@ -267,6 +267,13 @@
   color: var(--ink);
 }
 
+.admin-rib-value code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 .admin-card-foot {
   display: flex;
   align-items: center;

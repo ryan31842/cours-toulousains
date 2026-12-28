@@ -63,6 +63,9 @@ const SCHEMA_STATEMENTS = [
     photo_data BLOB,
     photo_mime TEXT,
     schedule_json TEXT NOT NULL,
+    rib_holder TEXT,
+    rib_iban TEXT,
+    rib_bic TEXT,
     notifications_enabled INTEGER NOT NULL DEFAULT 0,
     approved INTEGER NOT NULL DEFAULT 0,
     created_at TEXT NOT NULL,
@@ -174,6 +177,18 @@ async function initSchema(): Promise<void> {
       await client.execute("ALTER TABLE teacher_accounts ADD COLUMN approved INTEGER NOT NULL DEFAULT 0");
     } catch (error) {
       if (!/duplicate column/i.test(String(error))) throw error;
+    }
+  }
+
+  // Migration douce : RIB des professeurs (titulaire, IBAN, BIC) pour verser la rémunération.
+  const ribColumns = await client.execute("PRAGMA table_info(teacher_accounts)");
+  for (const column of ["rib_holder", "rib_iban", "rib_bic"]) {
+    if (!ribColumns.rows.some((row) => String(row.name) === column)) {
+      try {
+        await client.execute(`ALTER TABLE teacher_accounts ADD COLUMN ${column} TEXT`);
+      } catch (error) {
+        if (!/duplicate column/i.test(String(error))) throw error;
+      }
     }
   }
 

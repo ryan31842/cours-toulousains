@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { MarkAllReadButton, NotificationToggle } from "@/components/NotificationControls";
+import ProfRibForm from "@/components/ProfRibForm";
 import TeacherImage from "@/components/TeacherImage";
 import {
   ArrowRight,
@@ -10,6 +11,7 @@ import {
   CalendarIcon,
   Check,
   ClockIcon,
+  CreditCard,
   FileText,
   Mail,
 } from "@/components/Icons";
@@ -21,6 +23,7 @@ import {
   parseScheduleJson,
   rowToTeacher,
 } from "@/lib/enseignants";
+import { formatIban } from "@/lib/rib";
 import { formatHourLabel, weekDayLabel } from "@/lib/teacherOptions";
 import { PARIS_TZ } from "@/lib/time";
 
@@ -60,6 +63,9 @@ export default async function ProfSpacePage({
   const schedule = parseScheduleJson(account.schedule_json);
   const welcome = params.bienvenue === "1";
   const experienceLabel = `${account.experience_years} an${account.experience_years > 1 ? "s" : ""} d'expérience`;
+  const fullName = `${account.first_name} ${account.last_name}`;
+  const ribIban = account.rib_iban ?? "";
+  const hasRib = ribIban.trim().length > 0;
 
   return (
     <div className="prof-space">
@@ -129,6 +135,16 @@ export default async function ProfSpacePage({
             <span>
               Votre fiche est en attente de validation par l&apos;administration. Elle n&apos;apparaît pas encore dans
               la liste des professeurs proposée aux parents.
+            </span>
+          </p>
+        ) : null}
+
+        {!hasRib ? (
+          <p className="notice notice-info" role="status">
+            <CreditCard size={18} />
+            <span>
+              Ajoutez votre RIB pour recevoir vos paiements ({TEACHER_PAY_LABEL} par heure enseignée).{" "}
+              <a href="#rib">Renseigner mon RIB</a>
             </span>
           </p>
         ) : null}
@@ -235,6 +251,47 @@ export default async function ProfSpacePage({
               <p className="prof-muted">
                 Vous êtes payé(e) {TEACHER_PAY_LABEL} pour chaque cours d&apos;une heure réservé et payé par un parent.
               </p>
+            </section>
+
+            <section className="prof-card prof-rib-card" id="rib">
+              <h3>
+                <CreditCard size={18} /> Votre RIB
+              </h3>
+              {hasRib ? (
+                <>
+                  <dl className="prof-dl">
+                    <div>
+                      <dt>Titulaire</dt>
+                      <dd>{account.rib_holder || fullName}</dd>
+                    </div>
+                    <div>
+                      <dt>IBAN</dt>
+                      <dd className="prof-rib-value">{formatIban(ribIban)}</dd>
+                    </div>
+                    {account.rib_bic ? (
+                      <div>
+                        <dt>BIC</dt>
+                        <dd>{account.rib_bic}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                  <p className="prof-muted">
+                    Votre RIB sert uniquement à vous verser {TEACHER_PAY_LABEL} par heure enseignée. Il n&apos;est
+                    jamais visible par les parents.
+                  </p>
+                </>
+              ) : (
+                <p className="prof-muted">
+                  Renseignez votre RIB (IBAN et BIC) pour recevoir {TEACHER_PAY_LABEL} pour chaque cours enseigné. Il
+                  reste privé et n&apos;est jamais visible par les parents.
+                </p>
+              )}
+              <ProfRibForm
+                initialHolder={account.rib_holder || fullName}
+                initialIban={ribIban}
+                initialBic={account.rib_bic}
+                hasRib={hasRib}
+              />
             </section>
 
             <section className="prof-card">

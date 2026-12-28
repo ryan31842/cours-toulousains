@@ -699,6 +699,6 @@ export const COURS_HUB_FAQS: CoursFaq[] = [
   },
   {
     question: "Comment devenir professeur particulier chez Cours Toulousains ?",
-    answer: `Créez votre fiche en ligne : CV, photo, matières, niveaux, quartiers et emploi du temps. Après validation par notre équipe, votre fiche devient visible par les parents. Chaque heure enseignée est rémunérée ${TEACHER_PAY_LABEL}.`,
+    answer: `Créez votre fiche en ligne : CV, photo, matières, niveaux, quartiers, emploi du temps et RIB. Après validation par notre équipe, votre fiche devient visible par les parents. Chaque heure enseignée est rémunérée ${TEACHER_PAY_LABEL}.`,
   },
 ];

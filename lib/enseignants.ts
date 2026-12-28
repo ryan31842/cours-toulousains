@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { hashPassword, normalizeEmail, type SessionUser } from "./auth";
 import { cachedRead, invalidateCache } from "./cache";
 import { blobToBuffer, bufferToBlob, dbAll, dbGet, dbRun, dbTransaction, isConstraintError } from "./db";
+import { validateRib, type Rib } from "./rib";
 import { LEVEL_OPTIONS, MODE_OPTIONS, TIME_OPTIONS, WEEK_DAY_OPTIONS } from "./teacherOptions";
 import type { Accent, DayAvailability, Teacher } from "./teachers";
 import { formatLongSlot } from "./time";
@@ -23,6 +24,9 @@ export type TeacherAccountRow = {
   cv_summary: string;
   cv_name: string | null;
   schedule_json: string;
+  rib_holder: string | null;
+  rib_iban: string | null;
+  rib_bic: string | null;
   notifications_enabled: number;
   approved: number;
   created_at: string;
@@ -43,6 +47,7 @@ export type NotificationRow = {
 
 const ACCOUNT_COLUMNS = `id, user_id, email, slug, first_name, last_name, subject, levels_json, modes_json,
   neighborhood, districts_json, diplomas, experience_years, cv_summary, cv_name, schedule_json,
+  rib_holder, rib_iban, rib_bic,
   notifications_enabled, approved, created_at, updated_at,
   CASE WHEN cv_data IS NULL THEN 0 ELSE 1 END AS has_cv,
   CASE WHEN photo_data IS NULL THEN 0 ELSE 1 END AS has_photo`;
@@ -239,6 +244,17 @@ export async function setTeacherNotifications(teacherAccountId: number, enabled:
   ]);
 }
 
+/** Enregistre ou remplace le RIB du professeur (visible seulement par lui et l'administration). */
+export async function setTeacherRib(accountId: number, rib: Rib): Promise<void> {
+  await dbRun("UPDATE teacher_accounts SET rib_holder = ?, rib_iban = ?, rib_bic = ?, updated_at = ? WHERE id = ?", [
+    rib.holder,
+    rib.iban,
+    rib.bic,
+    new Date().toISOString(),
+    accountId,
+  ]);
+}
+
 export async function getTeacherCv(userId: number): Promise<{ data: Buffer; slug: string } | null> {
   const row = await dbGet<{ cv_data: unknown; slug: string }>(
     "SELECT cv_data, slug FROM teacher_accounts WHERE user_id = ? AND cv_data IS NOT NULL",
@@ -412,6 +428,13 @@ export async function createTeacherAccount(raw: unknown): Promise<SignupOk | Sig
     return fail(400, "Activez vos notifications pour finaliser votre inscription.");
   }
 
+  // RIB du professeur : sert uniquement à verser la rémunération.
+  const ribCheck = validateRib({ holder: input.ribHolder, iban: input.ribIban, bic: input.ribBic });
+  if (!ribCheck.ok) {
+    return fail(400, `Étape RIB : ${ribCheck.error}`);
+  }
+  const rib = ribCheck.rib;
+
   // Emploi du temps hebdomadaire.
   const rawSchedule = Array.isArray(input.schedule) ? input.schedule : [];
   const allowedTimes = new Set<string>(TIME_OPTIONS);
@@ -473,8 +496,9 @@ export async function createTeacherAccount(raw: unknown): Promise<SignupOk | Sig
         sql: `INSERT INTO teacher_accounts
             (user_id, email, slug, first_name, last_name, subject, levels_json, modes_json, neighborhood,
              districts_json, diplomas, experience_years, cv_summary, cv_data, cv_name, cv_mime,
-             photo_data, photo_mime, schedule_json, notifications_enabled, created_at, updated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
+             photo_data, photo_mime, schedule_json, rib_holder, rib_iban, rib_bic,
+             notifications_enabled, created_at, updated_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
         args: [
           userId,
           email,
@@ -495,6 +519,9 @@ export async function createTeacherAccount(raw: unknown): Promise<SignupOk | Sig
           bufferToBlob(photo.data),
           photo.mime,
           JSON.stringify(schedule),
+          rib.holder,
+          rib.iban,
+          rib.bic,
           now,
           now,
         ],

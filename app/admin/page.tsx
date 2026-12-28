@@ -14,6 +14,7 @@ import { getSiteContent } from "@/lib/content";
 import { isEmailEnabled } from "@/lib/emails";
 import { listTeacherAccountsForAdmin, parseScheduleJson, rowToTeacher } from "@/lib/enseignants";
 import { isStripeEnabled } from "@/lib/payments";
+import { formatIban } from "@/lib/rib";
 import { getSiteOrigin } from "@/lib/seo";
 import { formatHourLabel, weekDayLabel } from "@/lib/teacherOptions";
 import { getVisitDetails, getVisitStats } from "@/lib/visits";
@@ -222,6 +223,26 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
                         <div>
                           <dt>Emploi du temps</dt>
                           <dd>{scheduleLabel}</dd>
+                        </div>
+                        <div>
+                          <dt>RIB</dt>
+                          <dd className="admin-rib-value">
+                            {account.rib_iban ? (
+                              <>
+                                <strong>{account.rib_holder || fullName}</strong>
+                                <br />
+                                <code>{formatIban(account.rib_iban)}</code>
+                                {account.rib_bic ? (
+                                  <>
+                                    <br />
+                                    BIC {account.rib_bic}
+                                  </>
+                                ) : null}
+                              </>
+                            ) : (
+                              "Aucun RIB"
+                            )}
+                          </dd>
                         </div>
                       </dl>
 

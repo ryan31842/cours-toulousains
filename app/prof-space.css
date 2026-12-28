@@ -526,6 +526,76 @@
   align-self: flex-start;
 }
 
+.prof-rib-card {
+  scroll-margin-top: 96px;
+}
+
+.prof-rib-value {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.prof-rib-card .prof-dl {
+  margin-bottom: 12px;
+}
+
+.prof-rib-form {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+}
+
+.prof-rib-form .field {
+  margin-bottom: 12px;
+}
+
+.prof-rib-form .field label {
+  font-size: 0.74rem;
+}
+
+.prof-rib-form .field input {
+  padding: 11px 13px;
+  font-size: 0.86rem;
+}
+
+.prof-rib-form .form-error {
+  margin-bottom: 12px;
+}
+
+.prof-rib-form-actions,
+.prof-rib-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.prof-rib-actions {
+  margin-top: 12px;
+}
+
+.prof-rib-saved {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #3f6b2c;
+}
+
+.prof-rib-saved svg {
+  flex-shrink: 0;
+}
+
+.prof-space-body .notice a {
+  font-weight: 800;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 @media (max-width: 980px) {
   .prof-layout {
     grid-template-columns: 1fr;

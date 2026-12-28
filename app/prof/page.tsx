@@ -7,7 +7,7 @@ import { TEACHER_PAY_LABEL } from "@/lib/constants";
 import { SITE_NAME, socialMetadata } from "@/lib/seo";
 
 const PROF_TITLE = "Devenir professeur particulier à Toulouse";
-const PROF_DESCRIPTION = `Créez votre fiche de professeur particulier à Toulouse : CV, photo, emploi du temps, professions, email et notifications de nouveaux clients. Rémunération : ${TEACHER_PAY_LABEL} par heure enseignée.`;
+const PROF_DESCRIPTION = `Créez votre fiche de professeur particulier à Toulouse : CV, photo, emploi du temps, professions, RIB, email et notifications de nouveaux clients. Rémunération : ${TEACHER_PAY_LABEL} par heure enseignée.`;
 
 // Page statique (les visiteurs connectés sont redirigés côté navigateur).
 export const revalidate = 3600;
@@ -35,8 +35,8 @@ export default function ProfOnboardingPage() {
               Votre fiche prof, <em>étape par étape.</em>
             </h1>
             <p>
-              Renseignez votre CV, votre photo, vos disponibilités et vos professions. Chaque heure enseignée est
-              rémunérée {TEACHER_PAY_LABEL}. Votre fiche est vérifiée par l&apos;administration avant d&apos;être
+              Renseignez votre CV, votre photo, vos disponibilités, vos professions et votre RIB. Chaque heure enseignée
+              est rémunérée {TEACHER_PAY_LABEL}. Votre fiche est vérifiée par l&apos;administration avant d&apos;être
               visible par les parents. À la fin, activez vos notifications pour être prévenu dès qu&apos;un client
               réserve un cours avec vous.
             </p>
@@ -52,6 +52,9 @@ export default function ProfOnboardingPage() {
               </li>
               <li>
                 <Check size={15} /> Validation par l&apos;administration avant publication
+              </li>
+              <li>
+                <Check size={15} /> RIB privé pour recevoir vos paiements
               </li>
               <li>
                 <Check size={15} /> {TEACHER_PAY_LABEL} par heure enseignée

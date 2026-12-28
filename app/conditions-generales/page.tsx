@@ -8,7 +8,7 @@ const LEGAL_PATH = "/conditions-generales";
 const LEGAL_TITLE = "Conditions générales";
 const LEGAL_DESCRIPTION =
   "Conditions générales d'utilisation et de vente de Cours Toulousains : réservation, paiement, annulation, professeurs et données personnelles.";
-const UPDATED_LABEL = "25 décembre 2026";
+const UPDATED_LABEL = "28 décembre 2026";
 
 // Page statique, régénérée au plus tard toutes les heures.
 export const revalidate = 3600;
@@ -190,6 +190,11 @@ export default function ConditionsGeneralesPage() {
                 d&apos;un cours réservé et payé sur le site.
               </p>
               <p>
+                Pour recevoir sa rémunération, le professeur communique son RIB (titulaire du compte, IBAN et BIC)
+                lors de son inscription ou depuis son espace prof. Ce RIB reste privé : il n&apos;est jamais affiché
+                sur sa fiche publique.
+              </p>
+              <p>
                 Le professeur s&apos;engage à préparer et assurer les cours réservés, à être ponctuel, à respecter
                 l&apos;élève et sa famille, et à prévenir {SITE_NAME} au plus tôt s&apos;il ne peut pas assurer un
                 cours.
@@ -224,8 +229,9 @@ export default function ConditionsGeneralesPage() {
                 <span className="legal-num">9.</span> Données personnelles
               </h2>
               <p>
-                Les informations transmises (nom, prénom, adresse e-mail, réservations, fiche professeur) servent à
-                créer votre compte, gérer les réservations et vous contacter au sujet des cours. Les paiements sont
+                Les informations transmises (nom, prénom, adresse e-mail, réservations, fiche professeur et, pour
+                les professeurs, RIB) servent à créer votre compte, gérer les réservations, verser la rémunération
+                des professeurs et vous contacter au sujet des cours. Les paiements sont
                 traités par Stripe. {SITE_NAME} ne conserve pas les numéros de carte bancaire.
               </p>
               <p>
