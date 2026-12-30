@@ -35,7 +35,7 @@ export default function ProfOnboardingPage() {
               Votre fiche prof, <em>étape par étape.</em>
             </h1>
             <p>
-              Renseignez votre CV, votre photo, vos disponibilités, vos professions et votre RIB. Chaque heure enseignée
+              Renseignez votre CV, votre photo, vos disponibilités et vos professions, puis votre RIB si vous le souhaitez. Chaque heure enseignée
               est rémunérée {TEACHER_PAY_LABEL}. Votre fiche est vérifiée par l&apos;administration avant d&apos;être
               visible par les parents. À la fin, activez vos notifications pour être prévenu dès qu&apos;un client
               réserve un cours avec vous.

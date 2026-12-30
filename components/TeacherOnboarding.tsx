@@ -47,7 +47,7 @@ const STEP_DESCRIPTIONS = [
   "Choisissez vos jours et vos heures habituelles. Les parents pourront réserver ces créneaux sur les 14 prochains jours.",
   "Indiquez ce que vous enseignez, les niveaux que vous accompagnez et où vous donnez cours.",
   "Votre email sert d'identifiant de connexion et reste privé. Choisissez aussi votre mot de passe.",
-  `Votre RIB sert uniquement à vous verser ${TEACHER_PAY_LABEL} par heure enseignée. Il reste privé : il n'apparaît jamais sur votre fiche publique.`,
+  `Votre RIB sert uniquement à vous verser ${TEACHER_PAY_LABEL} par heure enseignée. Il reste privé : il n'apparaît jamais sur votre fiche publique. Facultatif : vous pouvez aussi l'ajouter plus tard depuis votre espace prof.`,
   "Vérifiez votre fiche, activez vos notifications, puis envoyez-la. L'administration la valide avant sa publication auprès des parents.",
 ];
 
@@ -692,9 +692,9 @@ export default function TeacherOnboarding() {
           <div className="onboarding-fields">
             <p className="schedule-hint">
               <CreditCard size={16} />
-              Vous trouverez votre IBAN et votre BIC sur votre relevé d&apos;identité bancaire (RIB). Ils servent
-              uniquement à vous verser {TEACHER_PAY_LABEL} par heure enseignée et ne sont jamais visibles par les
-              parents.
+              Facultatif : vous pouvez indiquer votre RIB maintenant ou plus tard depuis votre espace prof. IBAN et
+              BIC se trouvent sur votre relevé d&apos;identité bancaire. Ils servent uniquement à vous verser{" "}
+              {TEACHER_PAY_LABEL} par heure enseignée et ne sont jamais visibles par les parents.
             </p>
             <div className="field">
               <label htmlFor="ribHolder">Titulaire du compte</label>
@@ -706,10 +706,12 @@ export default function TeacherOnboarding() {
                 autoComplete="name"
                 maxLength={80}
               />
-              <span className="field-hint">Le nom inscrit sur votre compte bancaire (vous, en général).</span>
+              <span className="field-hint">
+                Le nom inscrit sur votre compte bancaire (vous, en général). Utile seulement si vous indiquez un IBAN.
+              </span>
             </div>
             <div className="field">
-              <label htmlFor="ribIban">IBAN</label>
+              <label htmlFor="ribIban">IBAN (facultatif)</label>
               <input
                 id="ribIban"
                 value={ribIban}
@@ -720,7 +722,8 @@ export default function TeacherOnboarding() {
                 autoComplete="off"
               />
               <span className="field-hint">
-                27 caractères pour un compte français. Les espaces ne sont pas obligatoires.
+                Laissez vide si vous n&apos;avez pas votre IBAN sous la main. 27 caractères pour un compte français, les
+                espaces ne sont pas obligatoires.
               </span>
             </div>
             <div className="field">
@@ -844,11 +847,17 @@ export default function TeacherOnboarding() {
                     Modifier
                   </button>
                 </div>
-                <p>{ribHolder.trim() || "Titulaire non renseigné"}</p>
-                <p className="recap-muted">
-                  {ribIban.trim() ? `IBAN ${formatIban(ribIban)}` : "IBAN non renseigné"}
-                  {ribBic.trim() ? ` · BIC ${ribBic.replace(/\s+/g, "").toUpperCase()}` : ""}
-                </p>
+                {ribIban.trim() ? (
+                  <>
+                    <p>{ribHolder.trim() || "Titulaire non renseigné"}</p>
+                    <p className="recap-muted">
+                      {`IBAN ${formatIban(ribIban)}`}
+                      {ribBic.trim() ? ` · BIC ${ribBic.replace(/\s+/g, "").toUpperCase()}` : ""}
+                    </p>
+                  </>
+                ) : (
+                  <p className="recap-muted">RIB non renseigné (facultatif) — ajoutable plus tard dans votre espace prof.</p>
+                )}
               </div>
             </div>
 

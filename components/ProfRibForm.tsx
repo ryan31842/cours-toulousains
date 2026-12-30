@@ -35,7 +35,8 @@ export default function ProfRibForm({ initialHolder, initialIban, initialBic, ha
     setError(null);
     setSaved(false);
 
-    const check = validateRib({ holder, iban, bic });
+    // Dans l'espace prof, le formulaire sert à enregistrer un RIB : l'IBAN y est demandé.
+    const check = validateRib({ holder, iban, bic }, { requireIban: true });
     if (!check.ok) {
       setError(check.error);
       return;

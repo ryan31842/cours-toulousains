@@ -247,8 +247,8 @@ export async function setTeacherNotifications(teacherAccountId: number, enabled:
 /** Enregistre ou remplace le RIB du professeur (visible seulement par lui et l'administration). */
 export async function setTeacherRib(accountId: number, rib: Rib): Promise<void> {
   await dbRun("UPDATE teacher_accounts SET rib_holder = ?, rib_iban = ?, rib_bic = ?, updated_at = ? WHERE id = ?", [
-    rib.holder,
-    rib.iban,
+    rib.holder || null,
+    rib.iban || null,
     rib.bic,
     new Date().toISOString(),
     accountId,
@@ -519,8 +519,8 @@ export async function createTeacherAccount(raw: unknown): Promise<SignupOk | Sig
           bufferToBlob(photo.data),
           photo.mime,
           JSON.stringify(schedule),
-          rib.holder,
-          rib.iban,
+          rib.holder || null,
+          rib.iban || null,
           rib.bic,
           now,
           now,

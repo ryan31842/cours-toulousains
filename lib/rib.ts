@@ -64,16 +64,26 @@ export function isValidBic(value: string): boolean {
 
 export type RibValidation = { ok: true; rib: Rib } | { ok: false; error: string };
 
-/** Contrôle le titulaire, l'IBAN et le BIC (inscription prof ou modification dans l'espace prof). */
-export function validateRib(input: { holder?: unknown; iban?: unknown; bic?: unknown }): RibValidation {
+/**
+ * Contrôle le titulaire, l'IBAN et le BIC (inscription prof ou modification dans l'espace prof).
+ * L'IBAN est facultatif : sans IBAN, aucun RIB n'est enregistré (sauf si requireIban est demandé).
+ */
+export function validateRib(
+  input: { holder?: unknown; iban?: unknown; bic?: unknown },
+  options: { requireIban?: boolean } = {},
+): RibValidation {
   const holder = typeof input.holder === "string" ? input.holder.trim().replace(/[ \t]+/g, " ") : "";
-  if (holder.length < 2 || holder.length > 80) {
-    return { ok: false, error: "Indiquez le titulaire du compte (le nom écrit sur votre RIB)." };
+  const iban = normalizeIban(input.iban);
+
+  if (!iban) {
+    if (options.requireIban) {
+      return { ok: false, error: "Indiquez votre IBAN (visible sur votre RIB)." };
+    }
+    return { ok: true, rib: { holder: "", iban: "", bic: null } };
   }
 
-  const iban = normalizeIban(input.iban);
-  if (!iban) {
-    return { ok: false, error: "Indiquez votre IBAN (visible sur votre RIB)." };
+  if (holder.length < 2 || holder.length > 80) {
+    return { ok: false, error: "Indiquez le titulaire du compte (le nom écrit sur votre RIB)." };
   }
   if (!isValidIban(iban)) {
     return { ok: false, error: "L'IBAN n'est pas valide. Vérifiez les chiffres ou copiez-le depuis votre RIB." };

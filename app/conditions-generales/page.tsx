@@ -190,9 +190,9 @@ export default function ConditionsGeneralesPage() {
                 d&apos;un cours réservé et payé sur le site.
               </p>
               <p>
-                Pour recevoir sa rémunération, le professeur communique son RIB (titulaire du compte, IBAN et BIC)
-                lors de son inscription ou depuis son espace prof. Ce RIB reste privé : il n&apos;est jamais affiché
-                sur sa fiche publique.
+                Pour recevoir sa rémunération, le professeur peut communiquer son RIB (titulaire du compte, IBAN et
+                BIC) facultativement lors de son inscription, ou plus tard depuis son espace prof. Ce RIB reste privé :
+                il n&apos;est jamais affiché sur sa fiche publique.
               </p>
               <p>
                 Le professeur s&apos;engage à préparer et assurer les cours réservés, à être ponctuel, à respecter

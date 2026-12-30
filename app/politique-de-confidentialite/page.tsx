@@ -101,8 +101,8 @@ export default function PolitiqueDeConfidentialitePage() {
                 </li>
                 <li>
                   <strong>Compte professeur :</strong> nom, prénom, adresse e-mail, mot de passe (chiffré), photo,
-                  CV, matières, niveaux, quartiers, diplômes, expérience, présentation, disponibilités et RIB
-                  (titulaire du compte, IBAN, BIC) pour verser la rémunération.
+                  CV, matières, niveaux, quartiers, diplômes, expérience, présentation, disponibilités et, s&apos;il
+                  le renseigne, son RIB (titulaire du compte, IBAN, BIC) pour verser la rémunération.
                 </li>
                 <li>
                   <strong>Réservations :</strong> professeur choisi, date et heure du cours, montant, statut et
